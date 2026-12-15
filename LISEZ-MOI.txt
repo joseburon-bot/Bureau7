@@ -1,0 +1,16 @@
+INSTALLATION SUR GITHUB PAGES & ÉCRAN D'ACCUEIL
+======================================================
+1. Pour éviter une erreur 404 sur GitHub Pages :
+   - Déposez les fichiers de l'archive (index.html, membres.json, manifest.json, sw.js et les icônes PNG)
+     à l'emplacement exact correspondant à l'URL GitHub Pages visée.
+   - Si votre dépôt GitHub Pages sert la racine (https://<utilisateur>.github.io/<depot>/),
+     placez index.html (et non un sous-dossier inattendu si l'URL pointe directement vers la racine)
+     ou ouvrez l'URL exacte du dossier correspondant (ex. .../Membres/ ou .../Bureau/bureau.html).
+   - Respectez la casse exacte des noms de fichiers et dossiers (ex. bureau.html en minuscules).
+
+2. Mise à jour de l'annuaire membres :
+   - Exportez membres.json depuis bureau.html puis déposez-le à côté de index.html.
+
+3. Icône sur l'écran d'accueil du téléphone :
+   - Ouvrez l'URL HTTPS dans Chrome (Android) ou Safari (iOS).
+   - Sélectionnez « Ajouter à l'écran d'accueil » ou « Installer l'application ».

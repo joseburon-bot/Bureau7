@@ -1,0 +1,2431 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Trombinoscope YCL" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0b4a6f" />
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+  <title>Trombinoscope du Yacht Club — Membre</title>
+  <style>
+    :root {
+      --bg-page: #edf2f7;
+      --header-bg: #0b4a6f;
+      --header-bg-dark: #073552;
+      --card-bg: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --link-blue: #1877f2;
+      --accent-green: #169b78;
+      --border-light: #e2e8f0;
+      --pill-bg: rgba(255, 255, 255, 0.14);
+      --pill-border: rgba(255, 255, 255, 0.25);
+      --radius-card: 16px;
+      --radius-pill: 999px;
+      --shadow-card: 0 6px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.45;
+    }
+
+    .app-shell {
+      max-width: 620px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background-color: var(--bg-page);
+      padding-bottom: 48px;
+    }
+
+    .top-header {
+      background: linear-gradient(180deg, var(--header-bg) 0%, var(--header-bg-dark) 100%);
+      color: #ffffff;
+      padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 9px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 4px 12px rgba(7, 53, 82, 0.2);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+
+    .brand-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+
+    .brand-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background-color: var(--accent-green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    .brand-title { font-size: 0.98rem; font-weight: 700; line-height: 1.15; }
+    .brand-subtitle { font-size: 0.72rem; font-style: italic; color: rgba(255, 255, 255, 0.86); margin-top: 1px; }
+
+    .btn-sync-top {
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border-radius: var(--radius-pill);
+      padding: 4px 9px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .btn-sync-top:hover { background: rgba(255, 255, 255, 0.26); }
+
+    .nav-pills { display: flex; flex-wrap: wrap; gap: 5px; }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--pill-border);
+      background-color: var(--pill-bg);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .pill-btn:hover { background-color: rgba(255, 255, 255, 0.24); }
+
+    .pill-btn.is-active {
+      background-color: #ffffff;
+      color: var(--header-bg-dark);
+      border-color: #ffffff;
+    }
+
+    .pill-btn-bonus {
+      border-color: rgba(253, 224, 71, 0.55);
+      background-color: rgba(250, 204, 21, 0.18);
+    }
+
+    .pill-btn-bonus.is-active {
+      background-color: #fef08a;
+      color: #0f172a;
+      border-color: #fef08a;
+    }
+
+    .main-content {
+      padding: 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .view-panel { display: none; flex-direction: column; gap: 16px; }
+    .view-panel.is-visible { display: flex; }
+
+    .card {
+      background-color: var(--card-bg);
+      border-radius: var(--radius-card);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .hero-photo-wrap {
+      width: 100%;
+      aspect-ratio: 16 / 7;
+      border-radius: 10px;
+      overflow: hidden;
+      background-color: #dbeafe;
+      border: 1px solid var(--border-light);
+    }
+
+    .hero-photo { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .photo-toolbar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 12px;
+      margin-top: 6px;
+      margin-bottom: 12px;
+    }
+
+    .photo-subtle-action {
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: none;
+      border: none;
+      padding: 2px 4px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .photo-subtle-action:hover { color: var(--header-bg); text-decoration: underline; }
+
+    .club-links { display: flex; flex-direction: column; gap: 12px; padding: 2px 2px 0; }
+
+    .club-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--link-blue);
+      font-size: 0.98rem;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .link-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .icon-globe { border: 2px solid #0b4a6f; color: #0b4a6f; font-weight: 700; }
+    .icon-fb { background-color: #1877f2; color: #ffffff; font-weight: 700; font-size: 16px; }
+
+    .section-heading { font-size: 1.16rem; font-weight: 700; color: #0f172a; margin-bottom: 6px; }
+    .section-sub { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 12px; }
+
+    .trombi-meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .validated-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background-color: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+
+    .filter-controls-row {
+      margin-bottom: 12px;
+    }
+
+    .control-group { display: flex; flex-direction: column; gap: 4px; }
+    .control-label { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); }
+
+    .filter-select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      background-color: #f8fafc;
+      color: var(--text-main);
+    }
+
+    .filter-select:focus { outline: none; border-color: var(--header-bg); background-color: #ffffff; }
+
+    .search-bar { margin-bottom: 12px; }
+
+    input[type="search"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.96rem;
+      font-family: inherit;
+      color: var(--text-main);
+      background-color: #f8fafc;
+    }
+
+    input[type="search"]:focus {
+      outline: none;
+      border-color: var(--header-bg);
+      background-color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(11, 74, 111, 0.12);
+    }
+
+    .members-list { display: flex; flex-direction: column; gap: 12px; }
+
+    .member-card {
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      padding: 14px;
+      background-color: #ffffff;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .member-header-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .member-identity { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+
+    .member-avatar {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      object-fit: cover;
+      background-color: #e2e8f0;
+      flex-shrink: 0;
+      border: 1px solid #cbd5e1;
+    }
+
+    .member-info { flex: 1; min-width: 0; }
+    .member-name { font-size: 1.06rem; font-weight: 700; color: #0f172a; line-height: 1.25; }
+    .member-subtitle { font-size: 0.9rem; font-weight: 600; color: #1e3a8a; margin-top: 3px; }
+    .member-boat-model { font-size: 0.84rem; font-weight: 500; color: #0369a1; margin-top: 1px; }
+
+    .member-quick-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+
+    .quick-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      background-color: #f1f5f9;
+      color: #334155;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .quick-pill-lic { background-color: #eff6ff; color: #1d4ed8; }
+
+    .member-side-buttons { display: flex; flex-direction: column; gap: 7px; flex-shrink: 0; }
+
+    .icon-action-btn {
+      width: 44px;
+      height: 36px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .btn-eye { background-color: #e0f2fe; border: 1px solid #bae6fd; color: #0f172a; }
+    .btn-eye.is-open { background-color: #fef3c7; border-color: #f59e0b; color: #92400e; }
+
+    .member-details {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .member-details.is-open { display: flex; }
+
+    .detail-line { display: flex; flex-direction: column; gap: 4px; }
+    .detail-label { font-size: 0.88rem; font-weight: 600; color: #334155; }
+    .detail-value { font-size: 0.95rem; color: #0f172a; }
+
+    .phone-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid #7dd3fc;
+      background-color: #e0f2fe;
+      color: #0369a1;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .phone-choice-menu {
+      display: none;
+      margin-top: 8px;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px;
+      background-color: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+    }
+
+    .phone-choice-menu.is-visible { display: flex; }
+
+    .choice-action-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: var(--radius-pill);
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .choice-call { background-color: #dbeafe; color: #1d4ed8; }
+    .choice-sms { background-color: #e0f2fe; color: #0369a1; }
+    .choice-wa { background-color: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+
+    .detail-email-link {
+      color: #1d4ed8;
+      font-size: 0.95rem;
+      font-weight: 500;
+      text-decoration: none;
+      word-break: break-all;
+    }
+
+    .member-notes {
+      font-size: 0.88rem;
+      color: #334155;
+      background: #f8fafc;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .empty { font-size: 0.9rem; color: var(--text-muted); padding: 10px 0; }
+
+        .bonus-subtabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 2px 0 4px;
+      margin-bottom: 10px;
+    }
+
+    .bonus-subtab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid #cbd5e1;
+      background-color: #ffffff;
+      color: #334155;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+
+    .bonus-subtab-btn:hover { background-color: #f8fafc; }
+
+    .bonus-subtab-btn.is-active {
+      background-color: var(--header-bg);
+      color: #ffffff;
+      border-color: var(--header-bg);
+    }
+
+    .bonus-subpanel { display: none; flex-direction: column; gap: 16px; }
+    .bonus-subpanel.is-visible { display: flex; }
+
+    .health-item {
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 12px;
+      background-color: #f8fafc;
+      margin-bottom: 10px;
+    }
+
+    .health-item-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #0b4a6f;
+      margin-bottom: 5px;
+    }
+
+    .health-item-list {
+      padding-left: 18px;
+      font-size: 0.86rem;
+      color: #334155;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ccmm-box {
+      background-color: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ccmm-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #1e3a8a;
+    }
+
+    .ccmm-phone {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #0369a1;
+      text-decoration: none;
+    }
+
+    .emergency-box {
+      background-color: #fef2f2;
+      border: 1.5px solid #fecaca;
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .emergency-title { font-size: 1rem; font-weight: 700; color: #991b1b; display: flex; align-items: center; gap: 8px; }
+    .emergency-desc { font-size: 0.86rem; color: #7f1d1d; }
+
+    .btn-call-196 {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background-color: #dc2626;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.98rem;
+      padding: 11px 16px;
+      border-radius: var(--radius-pill);
+      box-shadow: 0 3px 10px rgba(220, 38, 38, 0.25);
+    }
+
+    .bonus-links-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .bonus-link-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      background-color: #f8fafc;
+      text-decoration: none;
+      color: var(--text-main);
+    }
+
+    .bonus-link-item:hover { background-color: #f1f5f9; border-color: #cbd5e1; }
+    .bonus-link-title { font-size: 0.94rem; font-weight: 700; color: #0b4a6f; }
+    .bonus-link-sub { font-size: 0.81rem; color: var(--text-muted); margin-top: 2px; }
+    .bonus-arrow { font-size: 1rem; color: var(--header-bg); font-weight: 700; flex-shrink: 0; }
+
+    .memo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    @media (max-width: 440px) { .memo-grid { grid-template-columns: 1fr; } }
+
+    .memo-tile { border: 1px solid var(--border-light); border-radius: 10px; padding: 10px; background-color: #f8fafc; }
+    .memo-tile strong { display: block; font-size: 0.86rem; color: #0b4a6f; margin-bottom: 3px; }
+    .memo-tile span { font-size: 0.81rem; color: #334155; }
+
+    .schema-box {
+      margin-top: 12px;
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      overflow: hidden;
+      background-color: #f8fafc;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .schema-box:hover {
+      box-shadow: 0 4px 14px rgba(11, 74, 111, 0.14);
+      border-color: #93c5fd;
+    }
+
+    .schema-svg-wrap {
+      position: relative;
+    }
+
+    .schema-zoom-hint {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(15, 23, 42, 0.72);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      pointer-events: none;
+    }
+
+    .schema-caption {
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      color: #334155;
+      background-color: #ffffff;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .schema-lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.86);
+      z-index: 120;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .schema-lightbox.is-open {
+      display: flex;
+    }
+
+    .schema-lightbox-card {
+      background: #ffffff;
+      border-radius: 16px;
+      max-width: 780px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .schema-lightbox-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .schema-lightbox-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .btn-close-lightbox {
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      color: #0f172a;
+      border-radius: var(--radius-pill);
+      padding: 6px 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-close-lightbox:hover {
+      background: #e2e8f0;
+    }
+
+    .schema-lightbox-body svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+    }
+
+    .schema-lightbox-caption {
+      font-size: 0.88rem;
+      color: #334155;
+      line-height: 1.45;
+      background: #f8fafc;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-light);
+    }
+
+    .shortcut-form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 480px) {
+      .shortcut-form-grid { grid-template-columns: 1fr; }
+    }
+
+    .shortcut-input, .shortcut-select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      background-color: #f8fafc;
+      color: var(--text-main);
+    }
+
+    .shortcut-input:focus, .shortcut-select:focus {
+      outline: none;
+      border-color: var(--header-bg);
+      background-color: #ffffff;
+    }
+
+    .shortcut-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .btn-primary-add {
+      background-color: var(--header-bg);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 8px 14px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary-add:hover { background-color: var(--header-bg-dark); }
+
+    .btn-secondary-reset {
+      background-color: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: var(--radius-pill);
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary-reset:hover { background-color: #e2e8f0; }
+
+    .shortcuts-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .shortcut-tile {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      background-color: #f8fafc;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease;
+    }
+
+    .shortcut-tile.is-dragging {
+      opacity: 0.55;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.16);
+    }
+
+    .shortcut-tile.is-drag-over {
+      border-color: var(--header-bg);
+      background-color: #e0f2fe;
+    }
+
+    .shortcut-drag-handle {
+      cursor: grab;
+      color: #64748b;
+      font-size: 1.05rem;
+      padding: 4px 6px;
+      border-radius: 8px;
+      user-select: none;
+      touch-action: none;
+      flex-shrink: 0;
+    }
+
+    .shortcut-drag-handle:active { cursor: grabbing; }
+
+    .shortcut-main-link {
+      flex: 1;
+      min-width: 0;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .shortcut-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #0b4a6f;
+    }
+
+    .shortcut-url {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .shortcut-note-badge {
+      font-size: 0.78rem;
+      color: #0369a1;
+      font-weight: 600;
+    }
+
+    .shortcut-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .shortcut-mini-btn {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      border-radius: 8px;
+      padding: 4px 7px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .shortcut-mini-btn:hover { background: #f1f5f9; }
+
+    .shortcut-remove-btn {
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: #b91c1c;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .shortcut-remove-btn:hover { background: #fee2e2; }
+
+    .shortcut-dropzone {
+      margin-top: 12px;
+      border: 2px dashed #fca5a5;
+      background-color: #fff5f5;
+      color: #991b1b;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      font-size: 0.84rem;
+      font-weight: 700;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .shortcut-dropzone.is-hover {
+      background-color: #fee2e2;
+      border-color: #dc2626;
+    }
+
+    .help-list { padding-left: 18px; display: flex; flex-direction: column; gap: 8px; color: #334155; font-size: 0.92rem; }
+
+
+    .memo-lang-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .memo-lang-select {
+      padding: 8px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      font-family: inherit;
+      background-color: #f8fafc;
+      color: #0b4a6f;
+      cursor: pointer;
+    }
+
+    .memo-lang-select:focus {
+      outline: none;
+      border-color: var(--header-bg);
+      background-color: #ffffff;
+    }
+
+    .memo-phrase-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .memo-phrase-card {
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background-color: #f8fafc;
+    }
+
+    .memo-phrase-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #0b4a6f;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      margin-bottom: 3px;
+    }
+
+    .memo-phrase-quote {
+      font-size: 0.9rem;
+      color: #0f172a;
+    }
+
+    .memo-phrase-translation {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background-color: #e0f2fe;
+      border-left: 3px solid var(--header-bg);
+      color: #0b4a6f;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .flag-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .flag-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border-radius: var(--radius-pill);
+      border: 1px solid #cbd5e1;
+      background-color: #ffffff;
+      color: #334155;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .flag-btn:hover { background-color: #f1f5f9; }
+
+    .flag-btn.is-active {
+      background-color: var(--header-bg);
+      color: #ffffff;
+      border-color: var(--header-bg);
+    }
+
+    .lexique-card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .lexique-item-card {
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 9px 11px;
+      background-color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .lexique-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .lexique-fr-word {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .lexique-trans-result {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #0b4a6f;
+      background-color: #e0f2fe;
+      padding: 5px 9px;
+      border-radius: 8px;
+      border-left: 3px solid var(--header-bg);
+    }
+
+    .ics-flag-icon {
+      width: 28px;
+      height: 20px;
+      border-radius: 3px;
+      border: 1px solid #94a3b8;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.14);
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    .phonetic-row-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lexique-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      margin-top: 6px;
+    }
+
+    .lexique-table th {
+      text-align: left;
+      padding: 7px 8px;
+      background-color: #e0f2fe;
+      color: #0b4a6f;
+      font-weight: 700;
+      border-bottom: 1px solid #bae6fd;
+    }
+
+    .lexique-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border-light);
+      color: #1e293b;
+    }
+
+    .lexique-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    #toast {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 18px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 9px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 0.86rem;
+      font-weight: 600;
+      display: none;
+      z-index: 80;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-header">
+      <div class="brand-row">
+        <div class="brand-left">
+          <div class="brand-badge" aria-hidden="true">🪪</div>
+          <div>
+            <h1 class="brand-title">Trombinoscope du Yacht Club</h1>
+            <p class="brand-subtitle">by Azzura · <span id="headerSubtitleMeta">Tri libre · Membre</span></p>
+          </div>
+        </div>
+        <button type="button" class="btn-sync-top" id="syncRemoteBtn" onclick="fetchRemoteMembers(true)">🔄 Actualiser</button>
+      </div>
+
+      <nav class="nav-pills" aria-label="Navigation membre">
+        <button type="button" class="pill-btn is-active" data-panel="trombinoscope">⛵ Trombinoscope</button>
+        <button type="button" class="pill-btn pill-btn-bonus" data-panel="bonus">🧭 Bonus &amp; Liens</button>
+        <button type="button" class="pill-btn" data-panel="aide">❓ Aide</button>
+      </nav>
+    </header>
+
+    <main class="main-content">
+      <div class="view-panel is-visible" id="panel-trombinoscope">
+        <section class="card">
+          <div class="hero-photo-wrap">
+            <img
+              id="heroPhotoImg"
+              src=""
+              alt="Voiliers du Yacht Club du Lavandou"
+              class="hero-photo"
+              onerror="this.onerror=null;this.src=DEFAULT_HERO_SVG;"
+            />
+          </div>
+
+          <div class="photo-toolbar">
+            <button type="button" id="resetHeroPhotoBtn" class="photo-subtle-action" style="display:none;" onclick="resetHeroPhoto()">↺ Illustration par défaut</button>
+            <label for="heroPhotoInput" class="photo-subtle-action" style="margin-bottom:0;">Changer la photo</label>
+            <input type="file" id="heroPhotoInput" accept="image/*" style="display:none;" onchange="handleHeroPhotoChange(event)" />
+          </div>
+
+          <div class="club-links">
+            <a href="https://www.yclavandou.com/" target="_blank" rel="noopener noreferrer" class="club-link">
+              <span class="link-icon icon-globe" aria-hidden="true">🌐</span>
+              <span>Site du Yacht Club du Lavandou</span>
+            </a>
+            <a href="https://www.facebook.com/share/1A492xvb8b/" target="_blank" rel="noopener noreferrer" class="club-link">
+              <span class="link-icon icon-fb" aria-hidden="true">f</span>
+              <span>Facebook du Yacht Club du Lavandou</span>
+            </a>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2 class="section-heading">Membres du Yacht Club (<span id="memberCount">0</span>)</h2>
+
+          <div class="trombi-meta-bar">
+            <span class="validated-badge">✓ Tri libre · Recherche libre</span>
+            <span id="syncStatusLabel">Chargement de membres.json…</span>
+          </div>
+
+          <div class="search-bar">
+            <input
+              type="search"
+              id="searchInput"
+              placeholder="Recherche libre : prénom, nom, bateau, modèle, licence, rôle..."
+              oninput="renderMembers()"
+            />
+          </div>
+
+          <div class="filter-controls-row">
+            <div class="control-group">
+              <label for="roleFilterSelect" class="control-label">Filtrer par rôle :</label>
+              <select id="roleFilterSelect" class="filter-select" onchange="renderMembers()">
+                <option value="">Tous les rôles</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="membersList" class="members-list"></div>
+        </section>
+      </div>
+
+      <div class="view-panel" id="panel-bonus">
+        <div class="bonus-subtabs" role="tablist" aria-label="Catégories Bonus">
+          <button type="button" class="bonus-subtab-btn is-active" data-subtab="urgence">🚨 Urgence</button>
+          <button type="button" class="bonus-subtab-btn" data-subtab="sante">🩺 Santé</button>
+          <button type="button" class="bonus-subtab-btn" data-subtab="outils">🧭 Outils</button>
+          <button type="button" class="bonus-subtab-btn" data-subtab="regles">⛵ Règles</button>
+          <button type="button" class="bonus-subtab-btn" data-subtab="memo">📋 Mémo VHF</button>
+          <button type="button" class="bonus-subtab-btn" data-subtab="lexique">🌍 Lexique</button>
+        </div>
+
+        <!-- SOUS-ONGLET : URGENCE -->
+        <div class="bonus-subpanel is-visible" id="subpanel-urgence">
+          <section class="card">
+            <h2 class="section-heading">🚨 Urgence en mer — CROSS</h2>
+            <div class="emergency-box">
+              <div class="emergency-title">CROSS Méditerranée · Secours en mer</div>
+              <p class="emergency-desc">
+                Numéro d’urgence national gratuit 24h/24 et 7j/7 pour signaler ou déclencher un secours en mer (en mer, privilégier aussi la <strong>VHF Canal 16</strong> ; à terre : <strong>112</strong>).
+              </p>
+              <div>
+                <a href="tel:196" class="btn-call-196">📞 Appeler le 196 (CROSS)</a>
+              </div>
+            </div>
+
+            <div class="ccmm-box">
+              <div class="ccmm-title">🩺 Téléconsultation maritime — CCMM Toulouse</div>
+              <p class="section-sub" style="margin-bottom:4px;">
+                Centre de Consultation Médicale Maritime (CHU Purpan, Toulouse) : avis et téléconsultation médicale en mer via le CROSS (<strong>196</strong>) ou en ligne directe.
+              </p>
+              <a href="tel:+33534393333" class="ccmm-phone">📞 +33 5 34 39 33 33 (Ligne directe CCMM)</a>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2 class="section-heading">🆘 Bouton Détresse VHF (ASN / DSC)</h2>
+            <p class="section-sub">Rappel rapide du déclenchement de l’alerte numérique sur VHF ASN (Canal 70).</p>
+            <div class="health-item">
+              <div class="health-item-title">1. Déclenchement de l’alerte rouge (DISTRESS)</div>
+              <ul class="health-item-list">
+                <li><strong>Si urgence vitale immédiate :</strong> soulevez le capot rouge et maintenez le bouton <strong>DISTRESS</strong> enfoncé (3 à 5 s selon modèle) jusqu’au signal/confirmation.</li>
+                <li><strong>Ce qui est transmis automatiquement :</strong> votre <strong>MMSI</strong>, votre <strong>position GPS</strong> et l’heure (si la VHF est reliée au GPS).</li>
+                <li><strong>Si vous avez quelques secondes :</strong> sélectionnez la nature de la détresse via le menu <em>Distress Call</em> (incendie, voie d’eau, homme à la mer, abordage…).</li>
+              </ul>
+            </div>
+            <div class="health-item" style="margin-bottom:0;">
+              <div class="health-item-title">2. Après l’alerte ASN &amp; fausse alerte</div>
+              <ul class="health-item-list">
+                <li><strong>Message vocal sur Canal 16 :</strong> basculez sur le <strong>Canal 16</strong> et énoncez clairement : <em>« MAYDAY MAYDAY MAYDAY, ICI [Nom du navire x3], MMSI…, position, nature de la détresse, nombre de personnes à bord »</em>.</li>
+                <li><strong>Fausse alerte :</strong> n’éteignez pas la VHF ; annulez la procédure ASN selon le manuel de l’appareil et prévenez le CROSS (Canal 16 ou <strong>196</strong>).</li>
+              </ul>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2 class="section-heading">🛟 Homme à la mer (MOB) — Manœuvre Quick Stop</h2>
+            <p class="section-sub">Réflexes immédiats de l’équipage et retour rapide sous le vent / au contact. Touchez le schéma pour l’agrandir.</p>
+
+            <div class="health-item">
+              <div class="health-item-title">Réflexes immédiats de l’équipage</div>
+              <ul class="health-item-list">
+                <li><strong>Alerter et lancer :</strong> crier <em>« Homme à la mer ! »</em>, lancer bouée couronne / perche / matériel flottant et désigner un <strong>guetteur fixe</strong> qui ne quitte jamais la personne des yeux (doigt tendu).</li>
+                <li><strong>Marquer la position :</strong> appuyer immédiatement sur la touche <strong>MOB</strong> du GPS/traceur ou relever le cap/position.</li>
+                <li><strong>Manœuvre Quick Stop :</strong> abattre légèrement / lofer selon le plan de voilure, engager un empannage contrôlé ou débrayer/réduire la propulsion, puis revenir doucement au contact en gardant la personne <strong>sous le vent du bateau</strong> (évitez de lui passer dessus ou de la frapper avec l’hélice/coque).</li>
+              </ul>
+            </div>
+
+            <div class="schema-box" onclick="openSchemaLightbox(this)" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSchemaLightbox(this);}">
+              <div class="schema-svg-wrap">
+                <span class="schema-zoom-hint">🔍 Agrandir</span>
+                <svg viewBox="0 0 600 235" width="100%" style="display:block;background:#e0f2fe;" aria-label="Schéma manœuvre Homme à la mer Quick Stop">
+                  <rect width="600" height="235" fill="#e0f2fe"/>
+                  <line x1="75" y1="14" x2="75" y2="54" stroke="#0b4a6f" stroke-width="3"/>
+                  <polygon points="75,62 68,48 82,48" fill="#0b4a6f"/>
+                  <text x="75" y="77" font-family="sans-serif" font-size="12" font-weight="bold" fill="#0b4a6f" text-anchor="middle">VENT</text>
+
+                  <!-- Trajectoire Quick Stop -->
+                  <path d="M 150,185 L 330,115 Q 430,78 445,125 Q 455,165 365,162" fill="none" stroke="#0284c7" stroke-width="2.5" stroke-dasharray="7,5"/>
+                  <polygon points="355,161 369,155 368,169" fill="#0284c7"/>
+
+                  <!-- Point MOB -->
+                  <circle cx="330" cy="115" r="10" fill="#dc2626" stroke="#ffffff" stroke-width="2"/>
+                  <text x="330" y="96" font-family="sans-serif" font-size="11" font-weight="bold" fill="#991b1b" text-anchor="middle">1. MOB + touche MOB GPS</text>
+
+                  <!-- Empannage / demi-tour -->
+                  <text x="485" y="102" font-family="sans-serif" font-size="11" font-weight="bold" fill="#0369a1" text-anchor="middle">2. Empannage /</text>
+                  <text x="485" y="116" font-family="sans-serif" font-size="11" font-weight="bold" fill="#0369a1" text-anchor="middle">demi-tour contrôlé</text>
+
+                  <!-- Approche finale -->
+                  <g transform="translate(335,162) rotate(172)">
+                    <path d="M-34,0 Q0,-16 38,0 Q0,16 -34,0 Z" fill="#169b78" stroke="#065f46" stroke-width="2"/>
+                    <line x1="-8" y1="0" x2="20" y2="14" stroke="#ffffff" stroke-width="2.5"/>
+                  </g>
+                  <text x="345" y="198" font-family="sans-serif" font-size="11" font-weight="bold" fill="#065f46" text-anchor="middle">3. Approche douce (personne sous le vent)</text>
+                </svg>
+              </div>
+              <div class="schema-caption">
+                <strong>Manœuvre Quick Stop :</strong> repère visuel permanent, touche MOB au GPS, demi-tour/empannage maîtrisé et approche finale en contrôlant le vent et l’hélice pour récupérer la personne en sécurité.
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2 class="section-heading">🔥 Voie d’eau &amp; incendie à bord</h2>
+            <p class="section-sub">Gestes prioritaires pour contenir le risque et alerter si besoin.</p>
+
+            <div class="health-item">
+              <div class="health-item-title">💧 Voie d’eau</div>
+              <ul class="health-item-list">
+                <li><strong>Localiser et réduire :</strong> identifier l’entrée d’eau (passe-coque, presse-étoupe, safran, coque) et réduire/stopper l’allure ou lofer pour relever la zone si possible.</li>
+                <li><strong>Assécher :</strong> mettre en route les pompes de cale (automatique et manuelle) et préparer seaux/éponges/chevilles en bois ou boudins anti-fuite.</li>
+                <li><strong>Alerter :</strong> si la montée d’eau dépasse les moyens de bord, préparer les gilets/radeau et contacter le CROSS (<strong>196</strong>) ou la <strong>VHF Canal 16</strong>.</li>
+              </ul>
+            </div>
+
+            <div class="health-item" style="margin-bottom:0;">
+              <div class="health-item-title">🔥 Incendie à bord</div>
+              <ul class="health-item-list">
+                <li><strong>Couper les sources :</strong> couper l’alimentation carburant (vanne gazole/essence/gaz) et isoler le circuit électrique concerné si accessible sans danger.</li>
+                <li><strong>Combattre et manœuvrer :</strong> utiliser l’extincteur adapté à la base des flammes (éviter l’eau sur feu électrique ou d’hydrocarbures), manœuvrer le bateau pour que le vent n’attise pas le foyer vers le carré/cockpit.</li>
+                <li><strong>Évacuer / appeler :</strong> si le feu n’est pas maîtrisé rapidement, prévenir le CROSS (<strong>196</strong>) / <strong>Canal 16</strong>, enfiler les gilets et préparer l’évacuation.</li>
+              </ul>
+            </div>
+          </section>
+        </div>
+
+        <!-- SOUS-ONGLET : SANTÉ -->
+        <div class="bonus-subpanel" id="subpanel-sante">
+          <section class="card">
+            <h2 class="section-heading">🩺 Conduites à tenir à bord</h2>
+            <p class="section-sub">Repères pratiques en attendant l’avis médical (CCMM Toulouse via le <strong>196</strong> ou <strong>+33 5 34 39 33 33</strong>).</p>
+
+            <div class="health-item">
+              <div class="health-item-title">🤢 Mal de mer</div>
+              <ul class="health-item-list">
+                <li>Installer la personne à l’air frais, en extérieur, à l’abri des embruns et des vapeurs de carburant.</li>
+                <li>Regarder l’horizon ou un point fixe éloigné (éviter les écrans et la lecture à l’intérieur).</li>
+                <li>Maintenir une hydratation fractionnée par petites gorgées et une alimentation légère.</li>
+              </ul>
+            </div>
+
+            <div class="health-item">
+              <div class="health-item-title">☀️ Coup de chaleur / déshydratation</div>
+              <ul class="health-item-list">
+                <li>Mettre à l’ombre ou sous capote/bimini, desserrer les vêtements et aérer.</li>
+                <li>Rafraîchir (eau fraîche sur le front, la nuque, les poignets) et faire boire de l’eau fraîche par petites gorgées si la personne est consciente.</li>
+                <li>Surveiller la conscience, la température et appeler le CROSS (<strong>196</strong>) / CCMM si confusion ou malaise.</li>
+              </ul>
+            </div>
+
+            <div class="health-item">
+              <div class="health-item-title">🩹 Plaie, coupure ou brûlure légère</div>
+              <ul class="health-item-list">
+                <li><strong>Coupure / saignement :</strong> comprimer fermement avec une compresse propre, laver à l’eau propre/sérum physiologique, désinfecter et panser.</li>
+                <li><strong>Brûlure thermique :</strong> refroidir à l’eau tempérée ruisselante (règle des 15 min environ) sans percer les cloques, puis protéger avec un pansement stérile non adhérent.</li>
+              </ul>
+            </div>
+
+            <div class="health-item">
+              <div class="health-item-title">🤕 Traumatisme crânien / choc sur la tête (bôme, mât, chute)</div>
+              <ul class="health-item-list">
+                <li><strong>Sécuriser et évaluer :</strong> stoppez ou réduisez l’allure si nécessaire, mettez la personne au repos à l’abri (allongée ou demi-assise selon confort) et vérifiez si elle est consciente et respire normalement.</li>
+                <li><strong>Signes d’alerte immédiate (CROSS 196 / CCMM) :</strong> perte de connaissance (même brève), somnolence inhabituelle, confusion, maux de tête intenses ou qui s’aggravent, vomissements, troubles de la parole ou de la vision, faiblesse/fourmillements d’un membre, saignement ou écoulement par l’oreille/le nez.</li>
+                <li><strong>En attendant les secours :</strong> gardez la personne immobile et au calme, surveillez sa conscience et sa respiration en continu, couvrez-la si besoin et évitez de lui donner à boire ou à manger en cas de trouble de conscience ou de nausée.</li>
+              </ul>
+            </div>
+
+            <div class="health-item">
+              <div class="health-item-title">🫀 Malaise / douleur thoracique ou gêne respiratoire</div>
+              <ul class="health-item-list">
+                <li><strong>Mettre au repos immédiat :</strong> arrêter tout effort, installer la personne au calme à l’abri (souvent en position demi-assise si gêne respiratoire) et desserrer les vêtements.</li>
+                <li><strong>Appeler sans attendre :</strong> contacter le CROSS (<strong>196</strong>) et/ou la téléconsultation médicale maritime <strong>CCMM Toulouse</strong> (<strong>+33 5 34 39 33 33</strong>).</li>
+                <li><strong>Surveiller :</strong> garder la personne rassurée, surveiller conscience, respiration et douleur, et garder le matériel de secours/oxygène (si présent à bord) à portée.</li>
+              </ul>
+            </div>
+
+            <div class="health-item">
+              <div class="health-item-title">🦴 Entorse, fracture ou luxation</div>
+              <ul class="health-item-list">
+                <li><strong>Immobiliser sans forcer :</strong> laisser le membre dans la position la moins douloureuse, ne jamais tenter de remettre un membre en place.</li>
+                <li><strong>Soutenir et refroidir :</strong> caler/immobiliser avec attelle ou écharpe, appliquer du froid protégé par un linge et surveiller la couleur, la chaleur et la sensibilité en aval.</li>
+              </ul>
+            </div>
+
+            <div class="health-item" style="margin-bottom:0;">
+              <div class="health-item-title">🧊 Hypothermie / sortie d’eau</div>
+              <ul class="health-item-list">
+                <li>Sortir la personne de l’eau horizontalement si possible, la mettre à l’abri du vent et retirer les vêtements mouillés.</li>
+                <li>Réchauffer progressivement (couverture de survie, vêtements secs, boisson chaude sucrée si consciente ; éviter l’alcool et les frottements brusques).</li>
+              </ul>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2 class="section-heading">🧰 Trousse de pharmacie de bord</h2>
+            <p class="section-sub">Pensez à vérifier votre trousse avant chaque départ.</p>
+            <div class="health-item" style="margin-bottom:0;">
+              <ul class="health-item-list">
+                <li><strong>Dates et dotation :</strong> vérifier les dates de péremption, le réassort des compresses stériles, bandes, antiseptiques, pansements et antalgiques.</li>
+                <li><strong>Équipage :</strong> vérifier les traitements personnels de chacun à bord (asthme, allergies, anticoagulants, etc.) et leur accessibilité immédiate.</li>
+              </ul>
+            </div>
+          </section>
+        </div>
+
+        <!-- SOUS-ONGLET : OUTILS & RACCOURCIS -->
+        <div class="bonus-subpanel" id="subpanel-outils">
+          <section class="card">
+            <h2 class="section-heading">🧭 Boîte à outils en mer</h2>
+            <p class="section-sub">Vos raccourcis en tête de liste, suivis des outils météo, mouillages et trafic AIS.</p>
+
+            <div id="customShortcutsList" class="shortcuts-list" style="margin-top:0;margin-bottom:14px;"></div>
+
+
+
+            <div class="health-item" style="margin-bottom:0;background-color:#ffffff;">
+              <div class="health-item-title">⭐ Ajouter un raccourci dans la boîte à outils</div>
+              <p class="section-sub" style="margin-bottom:10px;">Chaque nouveau raccourci apparaît aussitôt en haut de la boîte à outils, et vous pouvez le déplacer avec ↑ / ↓ ou le supprimer avec ✕.</p>
+
+              <form id="shortcutForm" onsubmit="handleAddShortcut(event)">
+                <div class="shortcut-form-grid">
+                  <input type="text" id="shortcutNameInput" class="shortcut-input" placeholder="Nom (ex. Navionics, SHOM...)" required />
+                  <input type="text" id="shortcutUrlInput" class="shortcut-input" placeholder="Lien https://... (optionnel si note)" />
+                </div>
+                <div class="shortcut-form-grid">
+                  <select id="shortcutIconSelect" class="shortcut-select" aria-label="Icône">
+                    <option value="🧭">🧭 Navigation</option>
+                    <option value="💨">💨 Météo / Vent</option>
+                    <option value="⚓">⚓ Mouillage / Port</option>
+                    <option value="📡">📡 AIS / Trafic</option>
+                    <option value="⭐">⭐ Favori</option>
+                  </select>
+                  <input type="text" id="shortcutNoteInput" class="shortcut-input" placeholder="Précision (ex. Appli installée sur mobile)" />
+                </div>
+                <div class="shortcut-actions-row">
+                  <button type="submit" class="btn-primary-add">➕ Ajouter à la boîte à outils</button>
+                  <button type="button" class="btn-secondary-reset" onclick="resetShortcutsToDefault()">↺ Raccourcis par défaut</button>
+                </div>
+              </form>
+            </div>
+          </section>
+        </div>
+
+        <!-- SOUS-ONGLET : RÈGLES DE BARRE -->
+        <div class="bonus-subpanel" id="subpanel-regles">
+          <section class="card">
+            <h2 class="section-heading">⛵ Règles de barre &amp; régate</h2>
+            <p class="section-sub">Touchez un schéma pour l’agrandir.</p>
+
+            <div class="schema-box" onclick="openSchemaLightbox(this)" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSchemaLightbox(this);}">
+              <div class="schema-svg-wrap">
+                <span class="schema-zoom-hint">🔍 Agrandir</span>
+                <svg viewBox="0 0 600 225" width="100%" style="display:block;background:#e0f2fe;" aria-label="Schéma priorité tribord amure et bâbord amure">
+                  <rect width="600" height="225" fill="#e0f2fe"/>
+                  <line x1="300" y1="10" x2="300" y2="50" stroke="#0b4a6f" stroke-width="3"/>
+                  <polygon points="300,58 293,44 307,44" fill="#0b4a6f"/>
+                  <text x="300" y="73" font-family="sans-serif" font-size="13" font-weight="bold" fill="#0b4a6f" text-anchor="middle">VENT</text>
+
+                  <g transform="translate(175,142) rotate(-35)">
+                    <path d="M-42,0 Q0,-20 46,0 Q0,20 -42,0 Z" fill="#169b78" stroke="#065f46" stroke-width="2"/>
+                    <line x1="-10" y1="0" x2="26" y2="18" stroke="#ffffff" stroke-width="3"/>
+                  </g>
+                  <text x="155" y="192" font-family="sans-serif" font-size="12" font-weight="bold" fill="#065f46" text-anchor="middle">Tribord amure : PRIORITAIRE</text>
+
+                  <g transform="translate(425,142) rotate(-145)">
+                    <path d="M-42,0 Q0,-20 46,0 Q0,20 -42,0 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="2"/>
+                    <line x1="-10" y1="0" x2="26" y2="-18" stroke="#ffffff" stroke-width="3"/>
+                  </g>
+                  <text x="445" y="192" font-family="sans-serif" font-size="12" font-weight="bold" fill="#991b1b" text-anchor="middle">Bâbord amure : S’ÉCARTE</text>
+                </svg>
+              </div>
+              <div class="schema-caption">
+                <strong>1. Routes sur bords opposés :</strong> le voilier <strong>tribord amure</strong> (vent reçu par la droite) est prioritaire sur le voilier <strong>bâbord amure</strong>.
+              </div>
+            </div>
+
+            <div class="schema-box" onclick="openSchemaLightbox(this)" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSchemaLightbox(this);}">
+              <div class="schema-svg-wrap">
+                <span class="schema-zoom-hint">🔍 Agrandir</span>
+                <svg viewBox="0 0 600 230" width="100%" style="display:block;background:#e0f2fe;" aria-label="Schéma voilier sous le vent prioritaire sur le voilier au vent">
+                  <rect width="600" height="230" fill="#e0f2fe"/>
+                  <line x1="85" y1="14" x2="85" y2="54" stroke="#0b4a6f" stroke-width="3"/>
+                  <polygon points="85,62 78,48 92,48" fill="#0b4a6f"/>
+                  <text x="85" y="77" font-family="sans-serif" font-size="12" font-weight="bold" fill="#0b4a6f" text-anchor="middle">VENT</text>
+
+                  <text x="350" y="34" font-family="sans-serif" font-size="11" font-weight="bold" fill="#0369a1" text-anchor="middle">Même amure · Dépassement / rapprochement</text>
+
+                  <g transform="translate(335,76) rotate(-25)">
+                    <path d="M-38,0 Q0,-18 42,0 Q0,18 -38,0 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="2"/>
+                    <line x1="-8" y1="0" x2="24" y2="16" stroke="#ffffff" stroke-width="2.5"/>
+                  </g>
+                  <text x="465" y="80" font-family="sans-serif" font-size="11" font-weight="bold" fill="#991b1b" text-anchor="middle">Au vent : S’ÉCARTE</text>
+
+                  <line x1="210" y1="115" x2="530" y2="115" stroke="#0284c7" stroke-width="1.5" stroke-dasharray="5,5" opacity="0.65"/>
+
+                  <g transform="translate(335,156) rotate(-25)">
+                    <path d="M-38,0 Q0,-18 42,0 Q0,18 -38,0 Z" fill="#169b78" stroke="#065f46" stroke-width="2"/>
+                    <line x1="-8" y1="0" x2="24" y2="16" stroke="#ffffff" stroke-width="2.5"/>
+                  </g>
+                  <text x="465" y="160" font-family="sans-serif" font-size="11" font-weight="bold" fill="#065f46" text-anchor="middle">Sous le vent : PRIORITAIRE</text>
+                </svg>
+              </div>
+              <div class="schema-caption">
+                <strong>2. Même amure — Sous le vent prioritaire :</strong> sur le même bord, le voilier <strong>sous le vent</strong> est prioritaire sur le voilier <strong>au vent</strong>.
+              </div>
+            </div>
+
+            <div class="schema-box" onclick="openSchemaLightbox(this)" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSchemaLightbox(this);}">
+              <div class="schema-svg-wrap">
+                <span class="schema-zoom-hint">🔍 Agrandir</span>
+                <svg viewBox="0 0 600 230" width="100%" style="display:block;background:#e0f2fe;" aria-label="Schéma engagement et passage à la marque">
+                  <rect width="600" height="230" fill="#e0f2fe"/>
+                  <line x1="85" y1="14" x2="85" y2="54" stroke="#0b4a6f" stroke-width="3"/>
+                  <polygon points="85,62 78,48 92,48" fill="#0b4a6f"/>
+                  <text x="85" y="77" font-family="sans-serif" font-size="12" font-weight="bold" fill="#0b4a6f" text-anchor="middle">VENT</text>
+
+                  <circle cx="390" cy="115" r="78" fill="none" stroke="#0284c7" stroke-width="1.5" stroke-dasharray="6,5" opacity="0.65"/>
+                  <text x="390" y="30" font-family="sans-serif" font-size="11" font-weight="bold" fill="#0369a1" text-anchor="middle">Zone de marque (3 longueurs)</text>
+
+                  <circle cx="390" cy="115" r="11" fill="#f97316" stroke="#9a3412" stroke-width="2"/>
+                  <text x="390" y="142" font-family="sans-serif" font-size="11" font-weight="bold" fill="#9a3412" text-anchor="middle">MARQUE</text>
+
+                  <g transform="translate(260,82) rotate(-20)">
+                    <path d="M-36,0 Q0,-17 40,0 Q0,17 -36,0 Z" fill="#169b78" stroke="#065f46" stroke-width="2"/>
+                    <line x1="-8" y1="0" x2="22" y2="15" stroke="#ffffff" stroke-width="2.5"/>
+                  </g>
+                  <text x="235" y="64" font-family="sans-serif" font-size="11" font-weight="bold" fill="#065f46" text-anchor="middle">Intérieur : place à la marque</text>
+
+                  <g transform="translate(225,135) rotate(-10)">
+                    <path d="M-36,0 Q0,-17 40,0 Q0,17 -36,0 Z" fill="#2563eb" stroke="#1e3a8a" stroke-width="2"/>
+                    <line x1="-8" y1="0" x2="22" y2="15" stroke="#ffffff" stroke-width="2.5"/>
+                  </g>
+                  <text x="200" y="168" font-family="sans-serif" font-size="11" font-weight="bold" fill="#1e3a8a" text-anchor="middle">Extérieur : laisse la place</text>
+                </svg>
+              </div>
+              <div class="schema-caption">
+                <strong>3. Engagement &amp; marque (3 longueurs) :</strong> quand le premier bateau entre dans la zone des 3 longueurs de coque autour de la marque, le bateau engagé à l’intérieur a droit à la <strong>place à la marque</strong>.
+              </div>
+            </div>
+            <div class="schema-box" onclick="openSchemaLightbox(this)" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSchemaLightbox(this);}">
+              <div class="schema-svg-wrap">
+                <span class="schema-zoom-hint">🔍 Agrandir</span>
+                <svg viewBox="0 0 600 230" width="100%" style="display:block;background:#e0f2fe;" aria-label="Schéma priorité bateau à moteur vs voilier">
+                  <rect width="600" height="230" fill="#e0f2fe"/>
+                  <text x="300" y="30" font-family="sans-serif" font-size="12" font-weight="bold" fill="#0b4a6f" text-anchor="middle">Navigation générale (hors régate) · Moteur vs Voilier</text>
+
+                  <!-- Bateau à moteur -->
+                  <g transform="translate(185,118) rotate(-25)">
+                    <path d="M-42,0 L32,-14 L46,0 L32,14 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="2"/>
+                    <rect x="-12" y="-8" width="22" height="16" rx="3" fill="#fecaca" stroke="#7f1d1d" stroke-width="1.5"/>
+                  </g>
+                  <text x="185" y="175" font-family="sans-serif" font-size="12" font-weight="bold" fill="#991b1b" text-anchor="middle">Bateau à moteur : S’ÉCARTE</text>
+                  <text x="185" y="192" font-family="sans-serif" font-size="11" fill="#7f1d1d" text-anchor="middle">(manœuvre plus aisée)</text>
+
+                  <!-- Voilier -->
+                  <g transform="translate(415,118) rotate(155)">
+                    <path d="M-38,0 Q0,-18 42,0 Q0,18 -38,0 Z" fill="#169b78" stroke="#065f46" stroke-width="2"/>
+                    <line x1="-8" y1="0" x2="24" y2="16" stroke="#ffffff" stroke-width="2.5"/>
+                  </g>
+                  <text x="415" y="175" font-family="sans-serif" font-size="12" font-weight="bold" fill="#065f46" text-anchor="middle">Voilier faisant route à la voile</text>
+                  <text x="415" y="192" font-family="sans-serif" font-size="11" fill="#065f46" text-anchor="middle">(sauf dépassement / navire à capacité restreinte)</text>
+                </svg>
+              </div>
+              <div class="schema-caption">
+                <strong>4. Bateau à moteur vs voilier :</strong> en règle générale (hors dépassement ou cas particuliers comme navire à capacité de manœuvre restreinte, pêche ou chenal étroit), le <strong>navire à propulsion mécanique</strong> s’écarte de la route d’un <strong>navire à voile</strong>.
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- SOUS-ONGLET : MÉMO VHF -->
+        <div class="bonus-subpanel" id="subpanel-memo">
+          <section class="card">
+            <h2 class="section-heading">📋 Mémo VHF &amp; alphabet de transmission</h2>
+            <p class="section-sub">L’essentiel à portée de main : réglages, appels, priorités et épellation <strong>Alpha, Bravo, Charlie, Delta…</strong> (avec pavillons).</p>
+
+            <div class="health-item">
+              <div class="health-item-title">1. Réglages &amp; prise de parole</div>
+              <ul class="health-item-list">
+                <li><strong>Squelch :</strong> réglez-le juste au seuil où le bruit de fond disparaît.</li>
+                <li><strong>Puissance :</strong> <strong>1 W</strong> au port ou à proximité, <strong>25 W</strong> pour la longue portée.</li>
+                <li><strong>Méthode :</strong> écoutez avant d’émettre, parlez calmement, concluez par <em>« À vous »</em> puis <em>« Terminé »</em>.</li>
+              </ul>
+            </div>
+
+            <div class="health-item">
+              <div class="health-item-title">2. Priorité des messages</div>
+              <ul class="health-item-list">
+                <li><strong>MAYDAY :</strong> détresse grave et imminente (vie humaine ou navire menacé).</li>
+                <li><strong>PAN PAN :</strong> urgence sérieuse sans détresse vitale immédiate (panne, avarie, aide médicale).</li>
+                <li><strong>SÉCURITÉ :</strong> information de sécurité (météo, navigation).</li>
+              </ul>
+            </div>
+
+            <div class="health-item">
+              <div class="health-item-title">3. Appel port &amp; structure de message</div>
+              <ul class="health-item-list">
+                <li><strong>Appel :</strong> <em>« [Port x3], ici [Bateau x3] »</em>, puis bascule sur le <strong>canal de travail</strong> demandé.</li>
+                <li><strong>En cas d’urgence/détresse :</strong> nom + indicatif/MMSI, position, nature du problème, aide souhaitée et nombre de personnes à bord.</li>
+              </ul>
+            </div>
+
+            <div class="health-item" style="margin-bottom:0;">
+              <div class="health-item-title">4. Alphabet phonétique &amp; pavillons (A–Z)</div>
+              <p class="section-sub" style="margin-bottom:8px;">Utile pour épeler un nom de bateau, un port ou un indicatif, ou lire un pavillon à la mer.</p>
+              <div id="phoneticAlphabetList" class="lexique-card-list"></div>
+            </div>
+          </section>
+        </div>
+
+        <!-- SOUS-ONGLET : LEXIQUE & TRADUCTIONS -->
+        <div class="bonus-subpanel" id="subpanel-lexique">
+          <section class="card">
+            <h2 class="section-heading">🌍 Traduction des phrases VHF (port &amp; mouillage)</h2>
+            <p class="section-sub">Touchez un drapeau (<strong>🇬🇧</strong>, <strong>🇮🇹</strong>, <strong>🇪🇸</strong>) sous la phrase en français pour afficher sa traduction, puis <strong>Effacer</strong> pour la masquer.</p>
+            <div id="vhfPhrasesContainer" class="memo-phrase-list"></div>
+          </section>
+
+          <section class="card">
+            <h2 class="section-heading">📖 Lexique nautique multilingue</h2>
+            <p class="section-sub">Touchez le drapeau voulu à côté du terme français (un second clic le masque).</p>
+            <div id="lexiqueContainer"></div>
+          </section>
+        </div>
+      </div>
+
+      <div class="view-panel" id="panel-aide">
+        <section class="card">
+          <h2 class="section-heading">Aide</h2>
+          <ul class="help-list">
+            <li><strong>Tri libre :</strong> la liste conserve l’ordre naturel des fiches sans tri forcé.</li>
+            <li><strong>Recherche libre :</strong> tapez un prénom, un nom, un voilier, un modèle de bateau, un numéro de licence ou un rôle directement dans la barre de recherche.</li>
+            <li><strong>Filtre par rôle :</strong> sélectionnez un rôle dans la liste déroulante (incluant <em>Sympathisants</em>).</li>
+            <li><strong>Appeler, SMS ou WhatsApp :</strong> touchez l’icône <strong>👁️</strong> d’une fiche pour afficher les détails, puis touchez le numéro pour choisir <strong>Appeler</strong>, <strong>SMS</strong> ou <strong>WhatsApp</strong>.</li>
+          </ul>
+        </section>
+      </div>
+    </main>
+  </div>
+
+    <div id="schemaLightbox" class="schema-lightbox" role="dialog" aria-modal="true" aria-labelledby="schemaLightboxTitle" onclick="if(event.target===this)closeSchemaLightbox()">
+    <div class="schema-lightbox-card">
+      <div class="schema-lightbox-top">
+        <div id="schemaLightboxTitle" class="schema-lightbox-title">Schéma agrandi</div>
+        <button type="button" class="btn-close-lightbox" onclick="closeSchemaLightbox()">✕ Fermer</button>
+      </div>
+      <div id="schemaLightboxBody" class="schema-lightbox-body"></div>
+      <div id="schemaLightboxCaption" class="schema-lightbox-caption"></div>
+    </div>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const DATA_URL = "./membres.json";
+    const STORAGE_KEY = "ycl_trombi_membre_v2";
+    const SYNC_TIME_KEY = "ycl_trombi_membre_sync_v2";
+    const HERO_PHOTO_KEY = "ycl_trombi_membre_hero_v2";
+
+    const DEFAULT_HERO_SVG = "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20800%20500%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230b4a6f%22/%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%237dd3fc%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id%3D%22sea%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230284c7%22/%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%230f172a%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%22800%22%20height%3D%22335%22%20fill%3D%22url%28%23sky%29%22/%3E%3Cpath%20d%3D%22M0%20305%20Q160%20270%20330%20300%20T660%20290%20T800%20302%20L800%20335%20L0%20335%20Z%22%20fill%3D%22%23334155%22%20opacity%3D%220.5%22/%3E%3Crect%20y%3D%22330%22%20width%3D%22800%22%20height%3D%22170%22%20fill%3D%22url%28%23sea%22/%3E%3Cpath%20d%3D%22M165%20352%20L345%20352%20L322%20378%20L182%20378%20Z%22%20fill%3D%22%23ffffff%22/%3E%3Cline%20x1%3D%22260%22%20y1%3D%22105%22%20x2%3D%22260%22%20y2%3D%22352%22%20stroke%3D%22%231e293b%22%20stroke-width%3D%224%22/%3E%3Cpath%20d%3D%22M256%20115%20L188%20340%20L256%20340%20Z%22%20fill%3D%22%23f8fafc%22/%3E%3Cpath%20d%3D%22M264%20120%20Q342%20220%20330%20340%20L264%20340%20Z%22%20fill%3D%22%23dc2626%22/%3E%3Cpath%20d%3D%22M395%20366%20L615%20366%20L588%20396%20L415%20396%20Z%22%20fill%3D%22%23ffffff%22/%3E%3Cline%20x1%3D%22510%22%20y1%3D%2292%22%20x2%3D%22510%22%20y2%3D%22366%22%20stroke%3D%22%231e293b%22%20stroke-width%3D%224%22/%3E%3Cpath%20d%3D%22M506%20102%20L435%20352%20L506%20352%20Z%22%20fill%3D%22%23e2e8f0%22/%3E%3Cpath%20d%3D%22M514%20102%20Q620%20208%20598%20352%20L514%20352%20Z%22%20fill%3D%22%23169b78%22/%3E%3Ctext%20x%3D%22400%22%20y%3D%22452%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22bold%22%20fill%3D%22%23ffffff%22%20text-anchor%3D%22middle%22%3EYacht%20Club%20du%20Lavandou%3C/text%3E%3C/svg%3E";
+    const DEFAULT_AVATAR = "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%23cbd5e1%22/%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2238%22%20r%3D%2218%22%20fill%3D%22%2364748b%22/%3E%3Cpath%20d%3D%22M20%2088%20C20%2068%2080%2068%2080%2088%22%20fill%3D%22%2364748b%22/%3E%3C/svg%3E";
+
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (t) => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const nk = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    const stemRole = (t) => nk(t).split(" ").filter(Boolean).map((w) => w.length > 3 && w.endsWith("s") ? w.slice(0, -1) : w).join(" ");
+    const matchesRole = (memberRole, filterRole) => {
+      if (!filterRole) return true;
+      const mr = stemRole(memberRole);
+      const fr = stemRole(filterRole);
+      if (!mr || !fr) return false;
+      if (mr.includes(fr) || fr.includes(mr)) return true;
+      if (fr === "membre du bureau" && mr.includes("bureau")) return true;
+      return false;
+    };
+    const makeId = () => "m_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+
+    let members = [];
+    const expandedIds = new Set();
+    let activePhoneMenuId = null;
+
+    function toWhatsAppDigits(phone) {
+      let digits = String(phone || "").replace(/[^+\d]/g, "");
+      if (!digits) return "";
+      if (digits.startsWith("+")) digits = digits.slice(1);
+      else if (digits.startsWith("00")) digits = digits.slice(2);
+      else if (digits.startsWith("0") && digits.length === 10) digits = "33" + digits.slice(1);
+      return /^\d{8,15}$/.test(digits) ? digits : "";
+    }
+
+    function showToast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.display = "none"; }, 2800);
+    }
+
+    function safeImgSrc(src) {
+      const v = String(src || "").trim();
+      if (!v) return DEFAULT_AVATAR;
+      if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(v) || /^data:image\/svg\+xml/i.test(v) || /^https?:\/\//i.test(v) || /^[a-zA-Z0-9_./-]+\.(png|jpe?g|webp|gif)$/i.test(v)) {
+        return esc(v);
+      }
+      return DEFAULT_AVATAR;
+    }
+
+    function normalizeMember(raw, idx = 0) {
+      if (!raw || typeof raw !== "object") return null;
+      const src = (raw.fiche && typeof raw.fiche === "object") ? raw.fiche : raw;
+      const firstName = String(src.firstName || src.prenom || "").trim();
+      const lastName = String(src.lastName || src.nom || "").trim();
+      const email = String(src.email || src.mail || "").trim();
+      if (!firstName && !lastName && !email) return null;
+      return {
+        id: String(src.id || "").trim() || makeId() + "_" + idx,
+        firstName,
+        lastName,
+        phone: String(src.phone || src.telephone || "").trim(),
+        email,
+        boat: String(src.boat || src.boatName || src.bateau || "").trim(),
+        boatModel: String(src.boatModel || src.modeleBateau || src.modele || "").trim(),
+        harbor: String(src.harbor || src.portName || src.port || "").trim(),
+        licenseNumber: String(src.licenseNumber || src.numeroLicence || src.licence || "").trim(),
+        role: String(src.role || "").trim(),
+        bio: String(src.bio || src.notes || src.presentation || "").trim(),
+        photo: String(src.photo || "").trim(),
+        hidden: !!src.hidden
+      };
+    }
+
+    function refreshRoleOptions() {
+      const sel = $("roleFilterSelect");
+      if (!sel) return;
+      const current = sel.value;
+      const baseRoles = [
+        { value: "Équipier", label: "Équipiers" },
+        { value: "Skipper", label: "Skippers" },
+        { value: "Propriétaire", label: "Propriétaires" },
+        { value: "Chef de bord", label: "Chefs de bord" },
+        { value: "Régatier", label: "Régatiers" },
+        { value: "Sympathisant", label: "Sympathisants" },
+        { value: "Membre du bureau", label: "Bureau" }
+      ];
+      const knownStems = new Set(baseRoles.map((r) => stemRole(r.value)));
+      const extraRoles = [...new Set(
+        members
+          .filter((m) => !m.hidden && m.role && !knownStems.has(stemRole(m.role)))
+          .map((m) => m.role.trim())
+      )];
+
+      let html = '<option value="">Tous les rôles</option>';
+      html += baseRoles.map((r) => `<option value="${esc(r.value)}" ${r.value === current ? "selected" : ""}>${esc(r.label)}</option>`).join("");
+      html += extraRoles.map((r) => `<option value="${esc(r)}" ${r === current ? "selected" : ""}>${esc(r)}</option>`).join("");
+      sel.innerHTML = html;
+      if (current && [...sel.options].some((o) => o.value === current)) {
+        sel.value = current;
+      }
+    }
+
+    function saveLocal() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(members)); } catch (e) {}
+    }
+
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            members = parsed.map(normalizeMember).filter(Boolean);
+            return true;
+          }
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    async function fetchRemoteMembers(showFeedback = false) {
+      if (location.protocol === "file:") {
+        refreshRoleOptions();
+        renderMembers();
+        if (showFeedback) showToast("Mode aperçu local (fichier ouvert directement).");
+        return;
+      }
+      $("syncStatusLabel").textContent = "Mise à jour...";
+      try {
+        const resp = await fetch(DATA_URL + "?t=" + Date.now(), { cache: "no-store" });
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        const json = await resp.json();
+        const arr = Array.isArray(json) ? json : (Array.isArray(json.membres) ? json.membres : (Array.isArray(json.members) ? json.members : (Array.isArray(json.fiches) ? json.fiches : [])));
+        const cleaned = arr.map(normalizeMember).filter(Boolean);
+        if (cleaned.length > 0 || showFeedback || members.length === 0) {
+          members = cleaned;
+          saveLocal();
+        }
+        const stamp = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+        try { localStorage.setItem(SYNC_TIME_KEY, stamp); } catch (e) {}
+        $("syncStatusLabel").textContent = cleaned.length > 0 ? ("À jour (" + stamp + ")") : ("Fichier vide (" + stamp + ")");
+        refreshRoleOptions();
+        renderMembers();
+        if (showFeedback) showToast(cleaned.length > 0 ? ("Liste mise à jour (" + cleaned.length + " fiches).") : "membres.json chargé (0 fiche).");
+        return;
+      } catch (err) {
+        if (showFeedback) {
+          members = [];
+          saveLocal();
+        }
+        $("syncStatusLabel").textContent = members.length ? "Cache local affiché (membres.json non chargé)" : "membres.json non trouvé";
+        refreshRoleOptions();
+        renderMembers();
+        if (showFeedback) showToast("Impossible de charger ./membres.json (vérifiez le nom et l'emplacement du fichier).");
+      }
+    }
+
+    function showPanel(panelName) {
+      document.querySelectorAll(".pill-btn").forEach((b) => {
+        b.classList.toggle("is-active", b.dataset.panel === panelName);
+      });
+      document.querySelectorAll(".view-panel").forEach((p) => {
+        p.classList.toggle("is-visible", p.id === "panel-" + panelName);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.querySelectorAll(".pill-btn").forEach((btn) => {
+      btn.addEventListener("click", () => showPanel(btn.dataset.panel));
+    });
+
+    function updateHeroDisplay(customUrl) {
+      const img = $("heroPhotoImg");
+      const resetBtn = $("resetHeroPhotoBtn");
+      if (customUrl) {
+        img.src = customUrl;
+        resetBtn.style.display = "inline-flex";
+      } else {
+        img.src = DEFAULT_HERO_SVG;
+        resetBtn.style.display = "none";
+      }
+    }
+
+    function shrinkImage(file, maxDim, cb) {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width, h = img.height;
+          if (w > h && w > maxDim) { h = Math.round((h * maxDim) / w); w = maxDim; }
+          else if (h >= w && h > maxDim) { w = Math.round((w * maxDim) / h); h = maxDim; }
+          const canvas = document.createElement("canvas");
+          canvas.width = w; canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          cb(canvas.toDataURL("image/jpeg", 0.75));
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleHeroPhotoChange(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      shrinkImage(file, 800, (url) => {
+        updateHeroDisplay(url);
+        try { localStorage.setItem(HERO_PHOTO_KEY, url); } catch (e) {}
+        showToast("Photo d'accueil mise à jour.");
+      });
+      ev.target.value = "";
+    }
+
+    function resetHeroPhoto() {
+      localStorage.removeItem(HERO_PHOTO_KEY);
+      updateHeroDisplay(null);
+      showToast("Illustration par défaut rétablie.");
+    }
+
+    function renderMembers() {
+      const q = nk($("searchInput").value);
+      const selectedRole = $("roleFilterSelect") ? $("roleFilterSelect").value : "";
+      const visibleAll = members.filter((m) => !m.hidden);
+      const list = visibleAll.filter((m) => {
+        if (!matchesRole(m.role, selectedRole)) return false;
+        if (!q) return true;
+        return nk(`${m.firstName} ${m.lastName} ${m.boat} ${m.boatModel} ${m.harbor} ${m.licenseNumber} ${m.role} ${m.bio}`).includes(q);
+      });
+
+      $("headerSubtitleMeta").textContent = `${visibleAll.length} membre${visibleAll.length > 1 ? "s" : ""} · Tri libre`;
+      $("memberCount").textContent = list.length;
+      const container = $("membersList");
+
+      if (!list.length) {
+        container.innerHTML = '<div class="empty">Aucune fiche membre trouvée pour ces critères.</div>';
+        return;
+      }
+
+      container.innerHTML = list.map((m) => {
+        const isOpen = expandedIds.has(m.id);
+        const showPhone = activePhoneMenuId === m.id;
+        const displayName = `${esc(m.firstName)} ${esc(m.lastName)}`.trim() || "Membre";
+        const cleanTel = (m.phone || "").replace(/[^+\d]/g, "");
+        const waDigits = toWhatsAppDigits(m.phone);
+
+        const quickTags = [];
+        if (m.role) quickTags.push(`<span class="quick-pill">🏷️ ${esc(m.role)}</span>`);
+        if (m.licenseNumber) quickTags.push(`<span class="quick-pill quick-pill-lic">🪪 N° ${esc(m.licenseNumber)}</span>`);
+
+        const details = [];
+        if (m.boat) details.push(`<div class="detail-line"><span class="detail-label">⛵ Bateau :</span><span class="detail-value">${esc(m.boat)}</span></div>`);
+        if (m.boatModel) details.push(`<div class="detail-line"><span class="detail-label">🛥️ Modèle du bateau :</span><span class="detail-value">${esc(m.boatModel)}</span></div>`);
+        if (m.harbor) details.push(`<div class="detail-line"><span class="detail-label">⚓ Port d’attache :</span><span class="detail-value">${esc(m.harbor)}</span></div>`);
+        if (m.licenseNumber) details.push(`<div class="detail-line"><span class="detail-label">🪪 Numéro de licence :</span><span class="detail-value">${esc(m.licenseNumber)}</span></div>`);
+        if (m.phone) {
+          details.push(`
+            <div class="detail-line">
+              <span class="detail-label">📞 Téléphone :</span>
+              <div>
+                <button type="button" class="phone-pill-btn" onclick="togglePhoneMenu('${esc(m.id)}')">${esc(m.phone)} ▾</button>
+                <div class="phone-choice-menu ${showPhone ? "is-visible" : ""}">
+                  ${cleanTel ? `<a href="tel:${cleanTel}" class="choice-action-link choice-call">📞 Appeler</a><a href="sms:${cleanTel}" class="choice-action-link choice-sms">💬 SMS</a>` : ""}
+                  ${waDigits ? `<a href="https://wa.me/${waDigits}" target="_blank" rel="noopener noreferrer" class="choice-action-link choice-wa">🟢 WhatsApp</a>` : ""}
+                </div>
+              </div>
+            </div>
+          `);
+        }
+        if (m.email) details.push(`<div class="detail-line"><span class="detail-label">✉️ E-mail :</span><a href="mailto:${esc(m.email)}" class="detail-email-link">${esc(m.email)}</a></div>`);
+        if (m.role) details.push(`<div class="detail-line"><span class="detail-label">🏷️ Rôle :</span><span class="detail-value">${esc(m.role)}</span></div>`);
+        if (m.bio) details.push(`<div class="member-notes">${esc(m.bio)}</div>`);
+
+        return `
+          <article class="member-card">
+            <div class="member-header-row">
+              <div class="member-identity">
+                <img src="${safeImgSrc(m.photo)}" alt="${displayName}" class="member-avatar" onerror="this.onerror=null;this.src=DEFAULT_AVATAR;" />
+                <div class="member-info">
+                  <div class="member-name">${displayName}</div>
+                  ${m.boat ? `<div class="member-subtitle">⛵ ${esc(m.boat)}</div>` : ""}
+                  ${m.boatModel ? `<div class="member-boat-model">Modèle : ${esc(m.boatModel)}</div>` : ""}
+                  ${quickTags.length ? `<div class="member-quick-meta">${quickTags.join("")}</div>` : ""}
+                </div>
+              </div>
+              <div class="member-side-buttons">
+                <button type="button" class="icon-action-btn btn-eye ${isOpen ? "is-open" : ""}" onclick="toggleDetails('${esc(m.id)}')" aria-label="Détails">${isOpen ? "▲" : "👁️"}</button>
+              </div>
+            </div>
+            <div class="member-details ${isOpen ? "is-open" : ""}">
+              ${details.join("") || '<div class="member-meta">Aucune information complémentaire.</div>'}
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function toggleDetails(id) {
+      if (expandedIds.has(id)) {
+        expandedIds.delete(id);
+        if (activePhoneMenuId === id) activePhoneMenuId = null;
+      } else {
+        expandedIds.add(id);
+      }
+      renderMembers();
+    }
+
+    function togglePhoneMenu(id) {
+      expandedIds.add(id);
+      activePhoneMenuId = activePhoneMenuId === id ? null : id;
+      renderMembers();
+    }
+
+    const hadLocal = loadLocal();
+    if (!hadLocal) members = [];
+    try { updateHeroDisplay(localStorage.getItem(HERO_PHOTO_KEY)); } catch (e) {}
+    refreshRoleOptions();
+    renderMembers();
+    fetchRemoteMembers(false);
+  
+    
+    function showBonusSubtab(subtabName) {
+      document.querySelectorAll(".bonus-subtab-btn").forEach((btn) => {
+        btn.classList.toggle("is-active", btn.dataset.subtab === subtabName);
+      });
+      document.querySelectorAll(".bonus-subpanel").forEach((panel) => {
+        panel.classList.toggle("is-visible", panel.id === "subpanel-" + subtabName);
+      });
+    }
+
+    document.querySelectorAll(".bonus-subtab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => showBonusSubtab(btn.dataset.subtab));
+    });
+
+    function openSchemaLightbox(boxEl) {
+      if (!boxEl) return;
+      const svgEl = boxEl.querySelector("svg");
+      const captionEl = boxEl.querySelector(".schema-caption");
+      if (!svgEl) return;
+      $("schemaLightboxTitle").textContent = svgEl.getAttribute("aria-label") || "Schéma de régate";
+      $("schemaLightboxBody").innerHTML = svgEl.outerHTML;
+      $("schemaLightboxCaption").innerHTML = captionEl ? captionEl.innerHTML : "";
+      $("schemaLightbox").classList.add("is-open");
+    }
+
+    function closeSchemaLightbox() {
+      $("schemaLightbox").classList.remove("is-open");
+      $("schemaLightboxBody").innerHTML = "";
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && $("schemaLightbox").classList.contains("is-open")) {
+        closeSchemaLightbox();
+      }
+    });
+
+
+    const SHORTCUTS_KEY = "ycl_trombi_custom_shortcuts_v1";
+    const DEFAULT_SHORTCUTS = [
+      { id: "sc_windy", icon: "💨", title: "Windy", url: "https://www.windy.com/?43.138,6.370,11", note: "Cartes vent, houle & rafales (AROME, ECMWF, ICON)" },
+      { id: "sc_navily", icon: "⚓", title: "Navily", url: "https://www.navily.com/", note: "Guide des mouillages & ports" },
+      { id: "sc_marinetraffic", icon: "📡", title: "MarineTraffic", url: "https://www.marinetraffic.com/en/ais/home/centerx:6.37/centery:43.13/zoom:11", note: "Trafic AIS en direct" },
+      { id: "sc_vesselfinder", icon: "🛳️", title: "VesselFinder", url: "https://www.vesselfinder.com/?lat=43.13&lon=6.37&zoom=11", note: "Suivi AIS des navires" }
+    ];
+
+    let customShortcuts = [];
+    let draggedShortcutId = null;
+
+    function loadCustomShortcuts() {
+      try {
+        const raw = localStorage.getItem(SHORTCUTS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            const seenKeys = new Set();
+            customShortcuts = parsed.filter((item) => {
+              if (!item || !item.title) return false;
+              const k = String(item.url || item.title).trim().toLowerCase().replace(/\/+$/, "");
+              if (seenKeys.has(k)) return false;
+              seenKeys.add(k);
+              return true;
+            });
+            return;
+          }
+        }
+      } catch (e) {}
+      customShortcuts = DEFAULT_SHORTCUTS.map((s) => ({ ...s }));
+    }
+
+    function saveCustomShortcuts() {
+      try { localStorage.setItem(SHORTCUTS_KEY, JSON.stringify(customShortcuts)); } catch (e) {}
+    }
+
+    function normalizeUrl(rawUrl) {
+      const u = String(rawUrl || "").trim();
+      if (!u) return "";
+      if (/^https?:\/\//i.test(u)) return u;
+      return "https://" + u;
+    }
+
+    function renderCustomShortcuts() {
+      const container = $("customShortcutsList");
+      if (!container) return;
+
+      if (!customShortcuts.length) {
+        container.innerHTML = '<div class="empty">Aucun raccourci enregistré. Utilisez le formulaire ci-dessus pour en ajouter.</div>';
+        return;
+      }
+
+      container.innerHTML = customShortcuts.map((sc, index) => {
+        const safeUrl = normalizeUrl(sc.url);
+        const linkAttr = safeUrl
+          ? `href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer"`
+          : `href="javascript:void(0)" onclick="showToast('${esc(sc.title)} : raccourci mémo local')"`;
+
+        return `
+          <div
+            class="shortcut-tile"
+            draggable="true"
+            data-id="${esc(sc.id)}"
+            ondragstart="onShortcutDragStart(event, '${esc(sc.id)}')"
+            ondragover="onShortcutDragOver(event)"
+            ondrop="onShortcutDrop(event, '${esc(sc.id)}')"
+            ondragend="onShortcutDragEnd(event)"
+          >
+            <span class="shortcut-drag-handle" title="Glisser pour déplacer" aria-label="Déplacer">☰</span>
+            <a ${linkAttr} class="shortcut-main-link">
+              <div class="shortcut-title">${esc(sc.icon || "⭐")} ${esc(sc.title)}</div>
+              ${safeUrl ? `<div class="shortcut-url">${esc(safeUrl)}</div>` : ""}
+              ${sc.note ? `<div class="shortcut-note-badge">${esc(sc.note)}</div>` : ""}
+            </a>
+            <div class="shortcut-controls">
+              <button type="button" class="shortcut-mini-btn" onclick="moveShortcut(${index}, -1)" ${index === 0 ? "disabled" : ""} aria-label="Monter">↑</button>
+              <button type="button" class="shortcut-mini-btn" onclick="moveShortcut(${index}, 1)" ${index === customShortcuts.length - 1 ? "disabled" : ""} aria-label="Descendre">↓</button>
+              <button type="button" class="shortcut-remove-btn" onclick="removeShortcut('${esc(sc.id)}')" aria-label="Supprimer">✕</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function handleAddShortcut(ev) {
+      ev.preventDefault();
+      const title = $("shortcutNameInput").value.trim();
+      const url = normalizeUrl($("shortcutUrlInput").value);
+      const icon = $("shortcutIconSelect").value || "⭐";
+      const note = $("shortcutNoteInput").value.trim();
+      if (!title) return;
+
+      customShortcuts.unshift({
+        id: "sc_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6),
+        icon,
+        title,
+        url,
+        note
+      });
+      saveCustomShortcuts();
+      renderCustomShortcuts();
+
+      $("shortcutNameInput").value = "";
+      $("shortcutUrlInput").value = "";
+      $("shortcutNoteInput").value = "";
+      showToast("Raccourci ajouté : " + title);
+    }
+
+    function moveShortcut(index, delta) {
+      const target = index + delta;
+      if (target < 0 || target >= customShortcuts.length) return;
+      const [item] = customShortcuts.splice(index, 1);
+      customShortcuts.splice(target, 0, item);
+      saveCustomShortcuts();
+      renderCustomShortcuts();
+    }
+
+    function removeShortcut(id) {
+      const found = customShortcuts.find((s) => s.id === id);
+      customShortcuts = customShortcuts.filter((s) => s.id !== id);
+      saveCustomShortcuts();
+      renderCustomShortcuts();
+      if (found) showToast("Raccourci retiré : " + found.title);
+    }
+
+    function resetShortcutsToDefault() {
+      customShortcuts = DEFAULT_SHORTCUTS.map((s) => ({ ...s }));
+      saveCustomShortcuts();
+      renderCustomShortcuts();
+      showToast("Raccourcis par défaut rétablis.");
+    }
+
+    function onShortcutDragStart(ev, id) {
+      draggedShortcutId = id;
+      if (ev.dataTransfer) {
+        ev.dataTransfer.effectAllowed = "move";
+        ev.dataTransfer.setData("text/plain", id);
+      }
+      if (ev.currentTarget) ev.currentTarget.classList.add("is-dragging");
+    }
+
+    function onShortcutDragOver(ev) {
+      ev.preventDefault();
+      if (ev.dataTransfer) ev.dataTransfer.dropEffect = "move";
+      if (ev.currentTarget && ev.currentTarget.dataset.id !== draggedShortcutId) {
+        ev.currentTarget.classList.add("is-drag-over");
+      }
+    }
+
+    function onShortcutDrop(ev, targetId) {
+      ev.preventDefault();
+      document.querySelectorAll(".shortcut-tile.is-drag-over").forEach((el) => el.classList.remove("is-drag-over"));
+      const sourceId = draggedShortcutId || (ev.dataTransfer ? ev.dataTransfer.getData("text/plain") : "");
+      if (!sourceId || sourceId === targetId) return;
+
+      const fromIdx = customShortcuts.findIndex((s) => s.id === sourceId);
+      const toIdx = customShortcuts.findIndex((s) => s.id === targetId);
+      if (fromIdx === -1 || toIdx === -1) return;
+
+      const [moved] = customShortcuts.splice(fromIdx, 1);
+      customShortcuts.splice(toIdx, 0, moved);
+      saveCustomShortcuts();
+      renderCustomShortcuts();
+    }
+
+    function onShortcutDragEnd(ev) {
+      draggedShortcutId = null;
+      document.querySelectorAll(".shortcut-tile.is-dragging, .shortcut-tile.is-drag-over").forEach((el) => {
+        el.classList.remove("is-dragging", "is-drag-over");
+      });
+    }
+
+
+
+
+    const VHF_PHRASES_DATA = [
+      {
+        id: "port_entry",
+        tag: "Entrée au port",
+        fr: "« [Nom du port], ici le voilier [Nom du bateau]. Bonjour, demande d’autorisation d’entrer dans votre port. »",
+        en: "« [Port name], this is sailing vessel [Boat name]. Good morning/afternoon, requesting permission to enter your port. »",
+        it: "« [Nome del porto], qui barca a vela [Nome della barca]. Buongiorno/Buonasera, chiedo autorizzazione per entrare in porto. »",
+        es: "« [Nombre del puerto], aquí velero [Nombre del barco]. Buenos días/buenas tardes, solicito permiso para entrar en su puerto. »"
+      },
+      {
+        id: "berth_night",
+        tag: "Place pour une nuit",
+        fr: "« Est-il possible d’avoir une place pour une nuit pour un voilier de [X] mètres ? »",
+        en: "« Is a berth available for one night for a sailing boat of [X] meters? »",
+        it: "« È possibile avere un posto per una notte per una barca a vela di [X] metri? »",
+        es: "« ¿Es posible tener un amarre por una noche para un velero de [X] metros? »"
+      },
+      {
+        id: "working_channel",
+        tag: "Canal de travail",
+        fr: "« Sur quel canal de travail pouvons-nous passer ? »",
+        en: "« Which working channel should we switch to? »",
+        it: "« Su quale canale di lavoro possiamo passare? »",
+        es: "« ¿A qué canal de trabajo podemos cambiar? »"
+      },
+      {
+        id: "acknowledged",
+        tag: "Bien reçu",
+        fr: "« Bien reçu, nous nous dirigeons vers la place indiquée. Merci. »",
+        en: "« Received, proceeding to the assigned berth. Thank you. »",
+        it: "« Ricevuto, ci dirigiamo al posto assegnato. Grazie. »",
+        es: "« Recibido, nos dirigimos al amarre asignado. Gracias. »"
+      },
+      {
+        id: "say_again",
+        tag: "Faire répéter",
+        fr: "« Pouvez-vous répéter, votre message est difficile à lire ? »",
+        en: "« Say again, your transmission is hard to read. »",
+        it: "« Può ripetere, la comunicazione è poco chiara? »",
+        es: "« Repita por favor, su mensaje se recibe mal. »"
+      },
+      {
+        id: "anchoring",
+        tag: "Mouillage",
+        fr: "« Est-il autorisé de mouiller dans cette zone / baie ? »",
+        en: "« Is anchoring permitted in this area / bay? »",
+        it: "« È consentito dare fondo / ancorare in questa zona / baia? »",
+        es: "« ¿Está permitido fondear en esta zona / bahía? »"
+      },
+      {
+        id: "depth",
+        tag: "Profondeur",
+        fr: "« Quelle est la profondeur près du quai / de la panne ? »",
+        en: "« What is the depth alongside the quay / pontoon? »",
+        it: "« Qual è il fondale lungo la banchina / il pontile? »",
+        es: "« ¿Cuál es la profundidad junto al muelle / pantalán? »"
+      }
+    ];
+
+    const phraseLangById = {};
+
+    function togglePhraseLang(id, lang) {
+      phraseLangById[id] = phraseLangById[id] === lang ? "" : lang;
+      renderVhfPhrases();
+    }
+
+    function renderVhfPhrases() {
+      const container = $("vhfPhrasesContainer");
+      if (!container) return;
+      const flagLabels = { en: "🇬🇧", it: "🇮🇹", es: "🇪🇸" };
+
+      container.innerHTML = VHF_PHRASES_DATA.map((item) => {
+        const activeLang = phraseLangById[item.id] || "";
+        const translatedText = activeLang ? item[activeLang] : "";
+        return `
+          <div class="memo-phrase-card">
+            <div class="memo-phrase-tag">${esc(item.tag)}</div>
+            <div class="memo-phrase-quote">${esc(item.fr)}</div>
+            <div class="flag-bar">
+              <button type="button" class="flag-btn ${activeLang === "en" ? "is-active" : ""}" onclick="togglePhraseLang('${esc(item.id)}', 'en')">🇬🇧</button>
+              <button type="button" class="flag-btn ${activeLang === "it" ? "is-active" : ""}" onclick="togglePhraseLang('${esc(item.id)}', 'it')">🇮🇹</button>
+              <button type="button" class="flag-btn ${activeLang === "es" ? "is-active" : ""}" onclick="togglePhraseLang('${esc(item.id)}', 'es')">🇪🇸</button>
+              ${activeLang ? `<button type="button" class="flag-btn" onclick="togglePhraseLang('${esc(item.id)}', '')">Effacer</button>` : ""}
+            </div>
+            ${translatedText ? `<div class="memo-phrase-translation">${flagLabels[activeLang]} ${esc(translatedText)}</div>` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    const LEXIQUE_SECTIONS = [
+      {
+        title: "Traduction des termes marins",
+        items: [
+          { id: "lx_port", fr: "Bâbord", en: "Port", it: "Sinistra / Babordo", es: "Babor" },
+          { id: "lx_stbd", fr: "Tribord", en: "Starboard", it: "Dritta / Tribordo", es: "Estribor" },
+          { id: "lx_bow", fr: "Proue / Avant", en: "Bow / Fore", it: "Prua", es: "Proa" },
+          { id: "lx_stern", fr: "Poupe / Arrière", en: "Stern / Aft", it: "Poppa", es: "Popa" },
+          { id: "lx_windward", fr: "Au vent", en: "Windward / Weather", it: "Sopravento", es: "Barlovento" },
+          { id: "lx_leeward", fr: "Sous le vent", en: "Leeward", it: "Sottovento", es: "Sotavento" },
+          { id: "lx_tack", fr: "Virer de bord", en: "Tack", it: "Virare di bordo", es: "Virar por avante" },
+          { id: "lx_gybe", fr: "Empanner", en: "Gybe / Jibe", it: "Strambare", es: "Trasluchar" },
+          { id: "lx_reef", fr: "Prendre un ris", en: "Reef", it: "Prendere una mano di terzaroli", es: "Tomar un rizo" },
+          { id: "lx_anchor", fr: "Mouiller l’ancre", en: "Anchor / Drop anchor", it: "Dare fondo / Ancorare", es: "Fondear / Echar el ancla" },
+          { id: "lx_hoist", fr: "Affaler / Hisser", en: "Lower / Hoist", it: "Ammainare / Issare", es: "Arriar / Izar" }
+        ]
+      },
+      {
+        title: "⛵ Voiles, gréement & météo",
+        items: [
+          { id: "lx_main", fr: "Grand-voile", en: "Mainsail", it: "Randa", es: "Vela mayor" },
+          { id: "lx_jib", fr: "Génois / Foc", en: "Genoa / Jib", it: "Genoa / Fiocco", es: "Génova / Foque" },
+          { id: "lx_boom", fr: "Bôme", en: "Boom", it: "Boma", es: "Botavara" },
+          { id: "lx_mast", fr: "Mât", en: "Mast", it: "Albero", es: "Palo / Mástil" },
+          { id: "lx_shroud", fr: "Hauban / Étai", en: "Shroud / Stay", it: "Sartia / Strallo", es: "Obenque / Estay" },
+          { id: "lx_sheet", fr: "Écoute / Drisse", en: "Sheet / Halyard", it: "Scotta / Drizza", es: "Escota / Driza" },
+          { id: "lx_knot", fr: "Nœud (vitesse / vent)", en: "Knot (kt)", it: "Nodo (kt)", es: "Nudo (kt)" },
+          { id: "lx_gust", fr: "Rafale", en: "Gust", it: "Raffica", es: "Racha / Ráfaga" },
+          { id: "lx_swell", fr: "Houle", en: "Swell", it: "Onda lunga", es: "Mar de fondo" },
+          { id: "lx_heading", fr: "Cap / Route", en: "Heading / Course", it: "Prua / Rotta", es: "Rumbo / Derrota" }
+        ]
+      }
+    ];
+
+    const lexiqueLangById = {};
+
+    function toggleLexiqueLang(id, lang) {
+      lexiqueLangById[id] = lexiqueLangById[id] === lang ? "" : lang;
+      renderLexique();
+    }
+
+    function renderLexique() {
+      const container = $("lexiqueContainer");
+      if (!container) return;
+      const flagPrefix = { en: "🇬🇧", it: "🇮🇹", es: "🇪🇸" };
+
+      container.innerHTML = LEXIQUE_SECTIONS.map((sec) => {
+        const rowsHtml = sec.items.map((it) => {
+          const activeLang = lexiqueLangById[it.id] || "";
+          const transVal = activeLang ? it[activeLang] : "";
+          return `
+            <div class="lexique-item-card">
+              <div class="lexique-item-top">
+                <span class="lexique-fr-word">${esc(it.fr)}</span>
+                <div class="flag-bar" style="margin-top:0;">
+                  <button type="button" class="flag-btn ${activeLang === "en" ? "is-active" : ""}" onclick="toggleLexiqueLang('${esc(it.id)}', 'en')">🇬🇧</button>
+                  <button type="button" class="flag-btn ${activeLang === "it" ? "is-active" : ""}" onclick="toggleLexiqueLang('${esc(it.id)}', 'it')">🇮🇹</button>
+                  <button type="button" class="flag-btn ${activeLang === "es" ? "is-active" : ""}" onclick="toggleLexiqueLang('${esc(it.id)}', 'es')">🇪🇸</button>
+                  ${activeLang ? `<button type="button" class="flag-btn" onclick="toggleLexiqueLang('${esc(it.id)}', '')">Effacer</button>` : ""}
+                </div>
+              </div>
+              ${transVal ? `<div class="lexique-trans-result">${flagPrefix[activeLang]} ${esc(transVal)}</div>` : ""}
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="health-item">
+            <div class="health-item-title">${esc(sec.title)}</div>
+            <div class="lexique-card-list">${rowsHtml}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    const PHONETIC_FLAGS_DATA = [
+      { letter: "A", word: "Alfa", meaning: "J’ai un scaphandrier en plongée ; tenez-vous à distance et à faible vitesse." },
+      { letter: "B", word: "Bravo", meaning: "Je charge, décharge ou transporte des marchandises dangereuses." },
+      { letter: "C", word: "Charlie", meaning: "Oui (affirmation)." },
+      { letter: "D", word: "Delta", meaning: "Écartez-vous de ma route ; je manœuvre avec difficulté." },
+      { letter: "E", word: "Echo", meaning: "Je viens sur tribord." },
+      { letter: "F", word: "Foxtrot", meaning: "Je suis désemparé ; communiquez avec moi." },
+      { letter: "G", word: "Golf", meaning: "J’ai besoin d’un pilote." },
+      { letter: "H", word: "Hotel", meaning: "J’ai un pilote à bord." },
+      { letter: "I", word: "India", meaning: "Je viens sur bâbord." },
+      { letter: "J", word: "Juliet", meaning: "J’ai un incendie à bord et des marchandises dangereuses ; tenez-vous à distance." },
+      { letter: "K", word: "Kilo", meaning: "Je désire entrer en communication avec vous." },
+      { letter: "L", word: "Lima", meaning: "Stoppez votre navire immédiatement." },
+      { letter: "M", word: "Mike", meaning: "Mon navire est stoppé et n’a plus d’erre." },
+      { letter: "N", word: "November", meaning: "Non (négation)." },
+      { letter: "O", word: "Oscar", meaning: "Homme à la mer." },
+      { letter: "P", word: "Papa", meaning: "Au port : tout le monde doit rallier le bord car le navire va appareiller." },
+      { letter: "Q", word: "Quebec", meaning: "Mon navire est sain et je demande la libre pratique." },
+      { letter: "R", word: "Romeo", meaning: "Reçu / compris (code international)." },
+      { letter: "S", word: "Sierra", meaning: "Je bats en arrière." },
+      { letter: "T", word: "Tango", meaning: "Ne me gênez pas ; je fais du chalutage en couple." },
+      { letter: "U", word: "Uniform", meaning: "Vous courez vers un danger." },
+      { letter: "V", word: "Victor", meaning: "Je demande de l’assistance." },
+      { letter: "W", word: "Whiskey", meaning: "Je demande une assistance médicale." },
+      { letter: "X", word: "X-ray", meaning: "Arrêtez vos manœuvres et surveillez mes signaux." },
+      { letter: "Y", word: "Yankee", meaning: "Je chasse sur mon ancre." },
+      { letter: "Z", word: "Zulu", meaning: "J’ai besoin d’un remorqueur." }
+    ];
+
+    function renderIcsFlagSvg(letter) {
+      const W = 42, H = 30;
+      const wrap = (inner) => `<svg class="ics-flag-icon" viewBox="0 0 ${W} ${H}" width="28" height="20" aria-hidden="true">${inner}</svg>`;
+      switch (letter) {
+        case "A":
+          return wrap(`<rect width="21" height="30" fill="#ffffff"/><rect x="21" width="21" height="30" fill="#1d4ed8"/>`);
+        case "B":
+          return wrap(`<polygon points="0,0 42,0 42,30 0,30 14,15" fill="#dc2626"/>`);
+        case "C":
+          return wrap(`<rect y="0" width="42" height="6" fill="#1d4ed8"/><rect y="6" width="42" height="6" fill="#ffffff"/><rect y="12" width="42" height="6" fill="#dc2626"/><rect y="18" width="42" height="6" fill="#ffffff"/><rect y="24" width="42" height="6" fill="#1d4ed8"/>`);
+        case "D":
+          return wrap(`<rect y="0" width="42" height="7" fill="#facc15"/><rect y="7" width="42" height="16" fill="#1d4ed8"/><rect y="23" width="42" height="7" fill="#facc15"/>`);
+        case "E":
+          return wrap(`<rect y="0" width="42" height="15" fill="#1d4ed8"/><rect y="15" width="42" height="15" fill="#dc2626"/>`);
+        case "F":
+          return wrap(`<rect width="42" height="30" fill="#ffffff"/><polygon points="21,3 35,15 21,27 7,15" fill="#dc2626"/>`);
+        case "G":
+          return wrap(`<rect x="0" width="7" height="30" fill="#facc15"/><rect x="7" width="7" height="30" fill="#1d4ed8"/><rect x="14" width="7" height="30" fill="#facc15"/><rect x="21" width="7" height="30" fill="#1d4ed8"/><rect x="28" width="7" height="30" fill="#facc15"/><rect x="35" width="7" height="30" fill="#1d4ed8"/>`);
+        case "H":
+          return wrap(`<rect x="0" width="21" height="30" fill="#ffffff"/><rect x="21" width="21" height="30" fill="#dc2626"/>`);
+        case "I":
+          return wrap(`<rect width="42" height="30" fill="#facc15"/><circle cx="21" cy="15" r="7.5" fill="#111827"/>`);
+        case "J":
+          return wrap(`<rect y="0" width="42" height="10" fill="#1d4ed8"/><rect y="10" width="42" height="10" fill="#ffffff"/><rect y="20" width="42" height="10" fill="#1d4ed8"/>`);
+        case "K":
+          return wrap(`<rect x="0" width="21" height="30" fill="#facc15"/><rect x="21" width="21" height="30" fill="#1d4ed8"/>`);
+        case "L":
+          return wrap(`<rect x="0" width="21" height="15" fill="#facc15"/><rect x="21" width="15" height="21" fill="#111827" opacity="0"/><rect x="21" width="21" height="15" fill="#111827"/><rect x="0" y="15" width="21" height="15" fill="#111827"/><rect x="21" y="15" width="21" height="15" fill="#facc15"/>`);
+        case "M":
+          return wrap(`<rect width="42" height="30" fill="#1d4ed8"/><line x1="0" y1="0" x2="42" y2="30" stroke="#ffffff" stroke-width="5"/><line x1="42" y1="0" x2="0" y2="30" stroke="#ffffff" stroke-width="5"/>`);
+        case "N":
+          return wrap(`<rect x="0" y="0" width="21" height="15" fill="#1d4ed8"/><rect x="21" y="0" width="21" height="15" fill="#ffffff"/><rect x="0" y="15" width="21" height="15" fill="#ffffff"/><rect x="21" y="15" width="21" height="15" fill="#1d4ed8"/>`);
+        case "O":
+          return wrap(`<polygon points="0,0 42,0 0,30" fill="#dc2626"/><polygon points="42,0 42,30 0,30" fill="#facc15"/>`);
+        case "P":
+          return wrap(`<rect width="42" height="30" fill="#1d4ed8"/><rect x="12" y="7" width="18" height="16" fill="#ffffff"/>`);
+        case "Q":
+          return wrap(`<rect width="42" height="30" fill="#facc15"/>`);
+        case "R":
+          return wrap(`<rect width="42" height="30" fill="#dc2626"/><rect x="16" y="0" width="10" height="30" fill="#facc15"/><rect x="0" y="10" width="42" height="10" fill="#facc15"/>`);
+        case "S":
+          return wrap(`<rect width="42" height="30" fill="#ffffff"/><rect x="11" y="7" width="20" height="16" fill="#1d4ed8"/>`);
+        case "T":
+          return wrap(`<rect x="0" width="14" height="30" fill="#dc2626"/><rect x="14" width="14" height="30" fill="#ffffff"/><rect x="28" width="14" height="30" fill="#1d4ed8"/>`);
+        case "U":
+          return wrap(`<rect x="0" y="0" width="21" height="15" fill="#dc2626"/><rect x="21" y="0" width="21" height="15" fill="#ffffff"/><rect x="0" y="15" width="21" height="15" fill="#ffffff"/><rect x="21" y="15" width="21" height="15" fill="#dc2626"/>`);
+        case "V":
+          return wrap(`<rect width="42" height="30" fill="#ffffff"/><line x1="0" y1="0" x2="42" y2="30" stroke="#dc2626" stroke-width="5"/><line x1="42" y1="0" x2="0" y2="30" stroke="#dc2626" stroke-width="5"/>`);
+        case "W":
+          return wrap(`<rect width="42" height="30" fill="#1d4ed8"/><rect x="9" y="6" width="24" height="18" fill="#ffffff"/><rect x="16" y="11" width="10" height="8" fill="#dc2626"/>`);
+        case "X":
+          return wrap(`<rect width="42" height="30" fill="#ffffff"/><rect x="16" y="0" width="10" height="30" fill="#1d4ed8"/><rect x="0" y="10" width="42" height="10" fill="#1d4ed8"/>`);
+        case "Y":
+          return wrap(`<polygon points="0,0 10.5,0 10.5,30 0,30" fill="#dc2626"/><polygon points="10.5,0 21,0 21,30 10.5,30" fill="#facc15"/><polygon points="21,0 31.5,0 31.5,30 21,30" fill="#dc2626"/><polygon points="31.5,0 42,0 42,30 31.5,30" fill="#facc15"/>`);
+        case "Z":
+          return wrap(`<polygon points="0,0 21,0 21,15 0,15" fill="#facc15"/><polygon points="21,0 42,0 21,15" fill="#1d4ed8"/><polygon points="42,0 42,15 21,15" fill="#111827"/><polygon points="0,15 21,15 0,30" fill="#dc2626"/><polygon points="21,15 42,15 42,30 21,30" fill="#1d4ed8"/>`);
+        default:
+          return wrap(`<rect width="42" height="30" fill="#e2e8f0"/>`);
+      }
+    }
+
+    const expandedPhoneticLetters = new Set();
+
+    function togglePhoneticLetter(letter) {
+      if (expandedPhoneticLetters.has(letter)) expandedPhoneticLetters.delete(letter);
+      else expandedPhoneticLetters.add(letter);
+      renderPhoneticAlphabet();
+    }
+
+    function renderPhoneticAlphabet() {
+      const container = $("phoneticAlphabetList");
+      if (!container) return;
+
+      container.innerHTML = PHONETIC_FLAGS_DATA.map((row) => {
+        const isOpen = expandedPhoneticLetters.has(row.letter);
+        const iconHtml = renderIcsFlagSvg(row.letter);
+        return `
+          <div class="lexique-item-card">
+            <div class="lexique-item-top">
+              <span class="phonetic-row-left">
+                ${iconHtml}
+                <span class="lexique-fr-word">${esc(row.letter)} — ${esc(row.word)}</span>
+              </span>
+              <button type="button" class="flag-btn ${isOpen ? "is-active" : ""}" onclick="togglePhoneticLetter('${esc(row.letter)}')">${isOpen ? "Effacer" : "Pavillon"}</button>
+            </div>
+            ${isOpen ? `<div class="lexique-trans-result" style="display:flex;align-items:center;gap:8px;">${iconHtml}<span>${esc(row.meaning)}</span></div>` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    renderVhfPhrases();
+    renderLexique();
+    renderPhoneticAlphabet();
+
+    loadCustomShortcuts();
+    renderCustomShortcuts();
+
+  </script>
+<script>
+if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('sw.js').catch(function() {});
+  });
+}
+</script>
+</body>
+</html>
