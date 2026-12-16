@@ -299,20 +299,36 @@
     .member-header-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .member-identity { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
 
-    .member-avatar {
+    .member-avatar-wrap {
       width: 58px;
       height: 58px;
       border-radius: 50%;
-      object-fit: cover;
-      background-color: #e2e8f0;
       flex-shrink: 0;
+      overflow: hidden;
       border: 1px solid #cbd5e1;
+      background-color: #e2e8f0;
       cursor: pointer;
       -webkit-touch-callout: none;
       -webkit-user-select: none;
-      user-select: none;
       -webkit-user-drag: none;
+      user-select: none;
       touch-action: manipulation;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .member-avatar-canvas {
+      width: 58px;
+      height: 58px;
+      display: block;
+      border-radius: 50%;
+      pointer-events: none;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      -webkit-user-drag: none;
+      user-select: none;
     }
 
     .member-info { flex: 1; min-width: 0; }
@@ -672,8 +688,10 @@
       border-radius: 10px;
     }
 
-    .schema-lightbox-body img {
+    .schema-lightbox-body img,
+    .schema-lightbox-body canvas {
       width: 100%;
+      max-width: 100%;
       height: auto;
       max-height: 72vh;
       object-fit: contain;
@@ -682,8 +700,8 @@
       background: #f8fafc;
       -webkit-touch-callout: none;
       -webkit-user-select: none;
-      user-select: none;
       -webkit-user-drag: none;
+      user-select: none;
       pointer-events: none;
     }
 
@@ -1863,26 +1881,65 @@
       showToast("Illustration par défaut rétablie.");
     }
 
-    let isPressHoldPhoto = false;
+    function drawCoverCanvas(canvas, imgSrc, maxW, maxH) {
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const cw = maxW || canvas.width || 116;
+      const ch = maxH || canvas.height || 116;
+      canvas.width = cw;
+      canvas.height = ch;
+      ctx.fillStyle = "#e2e8f0";
+      ctx.fillRect(0, 0, cw, ch);
 
-    function openPhotoLightbox(src, captionText = "", titleText = "Photo agrandie", pressHold = false) {
+      const im = new Image();
+      im.onload = () => {
+        const iw = im.naturalWidth || im.width || 1;
+        const ih = im.naturalHeight || im.height || 1;
+        const scale = Math.max(cw / iw, ch / ih);
+        const sw = cw / scale;
+        const sh = ch / scale;
+        const sx = Math.max(0, (iw - sw) / 2);
+        const sy = Math.max(0, (ih - sh) / 2);
+        ctx.clearRect(0, 0, cw, ch);
+        ctx.drawImage(im, sx, sy, sw, sh, 0, 0, cw, ch);
+      };
+      im.onerror = () => {
+        if (imgSrc !== DEFAULT_AVATAR) {
+          drawCoverCanvas(canvas, DEFAULT_AVATAR, cw, ch);
+        }
+      };
+      im.src = imgSrc || DEFAULT_AVATAR;
+    }
+
+    function hydrateAvatarCanvases() {
+      document.querySelectorAll("canvas.member-avatar-canvas[data-photo-src]").forEach((cv) => {
+        const rawSrc = cv.getAttribute("data-photo-src") || DEFAULT_AVATAR;
+        drawCoverCanvas(cv, rawSrc, 116, 116);
+      });
+    }
+
+    function openPhotoLightbox(src, captionText = "", titleText = "Photo agrandie") {
       if (!src) return;
-      isPressHoldPhoto = pressHold;
       $("schemaLightboxTitle").textContent = titleText;
-      $("schemaLightboxBody").innerHTML = `<img src="${esc(src)}" alt="${esc(captionText || titleText)}" draggable="false" oncontextmenu="return false;" />`;
+      $("schemaLightboxBody").innerHTML = `<div oncontextmenu="return false;" style="cursor:pointer;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;" onclick="closeSchemaLightbox()"><canvas id="lightboxPhotoCanvas" width="600" height="600" oncontextmenu="return false;" style="pointer-events:none;"></canvas></div>`;
       $("schemaLightboxCaption").textContent = captionText || "";
       $("schemaLightbox").classList.add("is-open");
-    }
-
-    function releasePhotoLightbox() {
-      if (isPressHoldPhoto) {
-        isPressHoldPhoto = false;
-        closeSchemaLightbox();
+      const lbCanvas = $("lightboxPhotoCanvas");
+      if (lbCanvas) {
+        const im = new Image();
+        im.onload = () => {
+          const iw = im.naturalWidth || im.width || 400;
+          const ih = im.naturalHeight || im.height || 400;
+          const maxSide = 720;
+          const ratio = Math.min(maxSide / iw, maxSide / ih, 1);
+          lbCanvas.width = Math.max(1, Math.round(iw * ratio));
+          lbCanvas.height = Math.max(1, Math.round(ih * ratio));
+          const ctx = lbCanvas.getContext("2d");
+          ctx.drawImage(im, 0, 0, lbCanvas.width, lbCanvas.height);
+        };
+        im.src = src;
       }
     }
-
-    window.addEventListener("pointerup", releasePhotoLightbox);
-    window.addEventListener("pointercancel", releasePhotoLightbox);
 
     function renderMembers() {
       const q = nk($("searchInput").value);
@@ -1941,16 +1998,21 @@
           <article class="member-card">
             <div class="member-header-row">
               <div class="member-identity">
-                <img
-                  src="${safeImgSrc(m.photo)}"
-                  alt="${displayName}"
-                  class="member-avatar"
-                  title="Maintenir appuyé pour agrandir"
-                  draggable="false"
+                <div
+                  class="member-avatar-wrap"
+                  title="Toucher pour agrandir"
                   oncontextmenu="return false;"
-                  onpointerdown="event.stopPropagation(); openPhotoLightbox(this.src, '${esc(displayName)}', 'Portrait — ${esc(displayName)}', true)"
-                  onerror="this.onerror=null;this.src=DEFAULT_AVATAR;"
-                />
+                  onclick="event.stopPropagation(); openPhotoLightbox('${safeImgSrc(m.photo)}', '${esc(displayName)}', 'Portrait — ${esc(displayName)}')"
+                >
+                  <canvas
+                    width="116"
+                    height="116"
+                    data-photo-src="${safeImgSrc(m.photo)}"
+                    aria-label="${displayName}"
+                    class="member-avatar-canvas"
+                    oncontextmenu="return false;"
+                  ></canvas>
+                </div>
                 <div class="member-info">
                   <div class="member-name">${displayName}</div>
                   ${m.boat ? `<div class="member-subtitle">⛵ ${esc(m.boat)}</div>` : ""}
@@ -1968,6 +2030,7 @@
           </article>
         `;
       }).join("");
+      hydrateAvatarCanvases();
     }
 
     function toggleDetails(id) {
