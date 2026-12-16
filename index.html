@@ -154,12 +154,14 @@
     }
 
     .hero-photo-wrap {
+      position: relative;
       width: 100%;
       aspect-ratio: 16 / 7;
       border-radius: 10px;
       overflow: hidden;
       background-color: #dbeafe;
       border: 1px solid var(--border-light);
+      cursor: pointer;
     }
 
     .hero-photo { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -307,6 +309,7 @@
       background-color: #e2e8f0;
       flex-shrink: 0;
       border: 1px solid #cbd5e1;
+      cursor: pointer;
     }
 
     .member-info { flex: 1; min-width: 0; }
@@ -421,10 +424,11 @@
 
     .empty { font-size: 0.9rem; color: var(--text-muted); padding: 10px 0; }
 
-        .bonus-subtabs {
-      display: flex;
-      flex-wrap: wrap;
+    .bonus-subtabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
       gap: 6px;
+      overflow: visible;
       padding: 2px 0 4px;
       margin-bottom: 10px;
     }
@@ -432,16 +436,19 @@
     .bonus-subtab-btn {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 6px 10px;
-      border-radius: var(--radius-pill);
+      justify-content: center;
+      text-align: center;
+      white-space: normal;
+      gap: 3px;
+      padding: 7px 3px;
+      border-radius: 12px;
       border: 1px solid #cbd5e1;
       background-color: #ffffff;
       color: #334155;
-      font-size: 0.78rem;
+      font-size: 0.72rem;
+      line-height: 1.15;
       font-weight: 700;
       cursor: pointer;
-      white-space: nowrap;
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
     }
 
@@ -534,33 +541,6 @@
       border-radius: var(--radius-pill);
       box-shadow: 0 3px 10px rgba(220, 38, 38, 0.25);
     }
-
-    .bonus-links-list { display: flex; flex-direction: column; gap: 10px; }
-
-    .bonus-link-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 12px;
-      border: 1px solid var(--border-light);
-      border-radius: 12px;
-      background-color: #f8fafc;
-      text-decoration: none;
-      color: var(--text-main);
-    }
-
-    .bonus-link-item:hover { background-color: #f1f5f9; border-color: #cbd5e1; }
-    .bonus-link-title { font-size: 0.94rem; font-weight: 700; color: #0b4a6f; }
-    .bonus-link-sub { font-size: 0.81rem; color: var(--text-muted); margin-top: 2px; }
-    .bonus-arrow { font-size: 1rem; color: var(--header-bg); font-weight: 700; flex-shrink: 0; }
-
-    .memo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-    @media (max-width: 440px) { .memo-grid { grid-template-columns: 1fr; } }
-
-    .memo-tile { border: 1px solid var(--border-light); border-radius: 10px; padding: 10px; background-color: #f8fafc; }
-    .memo-tile strong { display: block; font-size: 0.86rem; color: #0b4a6f; margin-bottom: 3px; }
-    .memo-tile span { font-size: 0.81rem; color: #334155; }
 
     .schema-box {
       margin-top: 12px;
@@ -664,6 +644,16 @@
       height: auto;
       display: block;
       border-radius: 10px;
+    }
+
+    .schema-lightbox-body img {
+      width: 100%;
+      height: auto;
+      max-height: 72vh;
+      object-fit: contain;
+      display: block;
+      border-radius: 10px;
+      background: #f8fafc;
     }
 
     .schema-lightbox-caption {
@@ -842,53 +832,7 @@
 
     .shortcut-remove-btn:hover { background: #fee2e2; }
 
-    .shortcut-dropzone {
-      margin-top: 12px;
-      border: 2px dashed #fca5a5;
-      background-color: #fff5f5;
-      color: #991b1b;
-      border-radius: 12px;
-      padding: 12px;
-      text-align: center;
-      font-size: 0.84rem;
-      font-weight: 700;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
-    }
-
-    .shortcut-dropzone.is-hover {
-      background-color: #fee2e2;
-      border-color: #dc2626;
-    }
-
     .help-list { padding-left: 18px; display: flex; flex-direction: column; gap: 8px; color: #334155; font-size: 0.92rem; }
-
-
-    .memo-lang-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
-    }
-
-    .memo-lang-select {
-      padding: 8px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      font-size: 0.92rem;
-      font-weight: 700;
-      font-family: inherit;
-      background-color: #f8fafc;
-      color: #0b4a6f;
-      cursor: pointer;
-    }
-
-    .memo-lang-select:focus {
-      outline: none;
-      border-color: var(--header-bg);
-      background-color: #ffffff;
-    }
 
     .memo-phrase-list {
       display: flex;
@@ -1016,51 +960,6 @@
       gap: 8px;
     }
 
-    .lexique-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.86rem;
-      margin-top: 6px;
-    }
-
-    .lexique-table th {
-      text-align: left;
-      padding: 7px 8px;
-      background-color: #e0f2fe;
-      color: #0b4a6f;
-      font-weight: 700;
-      border-bottom: 1px solid #bae6fd;
-    }
-
-    .lexique-table td {
-      padding: 6px 8px;
-      border-bottom: 1px solid var(--border-light);
-      color: #1e293b;
-    }
-
-    .lexique-table tr:last-child td {
-      border-bottom: none;
-    }
-
-    #toast {
-      position: fixed;
-      left: 50%;
-      transform: translateX(-50%);
-      bottom: 18px;
-      background: #0f172a;
-      color: #ffffff;
-      padding: 9px 16px;
-      border-radius: var(--radius-pill);
-      font-size: 0.86rem;
-      font-weight: 600;
-      display: none;
-      z-index: 80;
-    }
-  
-    /* ===== Sous-onglets Bonus fixes sur 2 lignes ===== */
-    .bonus-subtabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; overflow: visible; }
-    .bonus-subtab-btn { justify-content: center; text-align: center; white-space: normal; padding: 7px 3px; font-size: 0.72rem; line-height: 1.15; border-radius: 12px; gap: 3px; flex-shrink: 1; }
-    /* ===== Pannes à bord ===== */
     .pb-search { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid var(--border-light); font-size: 16px; margin: 8px 0 0; background: #fff; color: var(--text-main); }
     .pb-cats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin: 8px 0 12px; }
     .pb-cats button { display: flex; flex-direction: column; align-items: center; gap: 1px; border: 1px solid var(--border-light); border-radius: 10px; padding: 5px 1px; background: #fff; color: #334155; font-size: 10px; line-height: 1.15; cursor: pointer; }
@@ -1076,6 +975,21 @@
     .pb-b label.pb-d span { text-decoration: line-through; opacity: .5; }
     .pb-tag { display: inline-block; background: #dc2626; color: #fff; font-size: 11px; border-radius: 6px; padding: 2px 6px; margin-right: 6px; }
     .pb-none { color: var(--text-muted); text-align: center; padding: 24px; }
+
+    #toast {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 18px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 9px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 0.86rem;
+      font-weight: 600;
+      display: none;
+      z-index: 80;
+    }
   </style>
 </head>
 <body>
@@ -1102,7 +1016,15 @@
     <main class="main-content">
       <div class="view-panel is-visible" id="panel-trombinoscope">
         <section class="card">
-          <div class="hero-photo-wrap">
+          <div
+            class="hero-photo-wrap"
+            role="button"
+            tabindex="0"
+            aria-label="Agrandir la photo du trombinoscope"
+            onclick="openPhotoLightbox($('heroPhotoImg').src, $('heroPhotoImg').alt, 'Photo d’accueil — Yacht Club')"
+            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openPhotoLightbox($('heroPhotoImg').src, $('heroPhotoImg').alt, 'Photo d’accueil — Yacht Club');}"
+          >
+            <span class="schema-zoom-hint">🔍 Agrandir</span>
             <img
               id="heroPhotoImg"
               src=""
@@ -1171,7 +1093,6 @@
           <button type="button" class="bonus-subtab-btn" data-subtab="lexique">🌍 Lexique</button>
         </div>
 
-        <!-- SOUS-ONGLET : URGENCE -->
         <div class="bonus-subpanel is-visible" id="subpanel-urgence">
           <section class="card">
             <h2 class="section-heading">🚨 Urgence en mer — CROSS</h2>
@@ -1193,100 +1114,8 @@
               <a href="tel:+33534393333" class="ccmm-phone">📞 +33 5 34 39 33 33 (Ligne directe CCMM)</a>
             </div>
           </section>
-
-          <section class="card">
-            <h2 class="section-heading">🆘 Bouton Détresse VHF (ASN / DSC)</h2>
-            <p class="section-sub">Rappel rapide du déclenchement de l’alerte numérique sur VHF ASN (Canal 70).</p>
-            <div class="health-item">
-              <div class="health-item-title">1. Déclenchement de l’alerte rouge (DISTRESS)</div>
-              <ul class="health-item-list">
-                <li><strong>Si urgence vitale immédiate :</strong> soulevez le capot rouge et maintenez le bouton <strong>DISTRESS</strong> enfoncé (3 à 5 s selon modèle) jusqu’au signal/confirmation.</li>
-                <li><strong>Ce qui est transmis automatiquement :</strong> votre <strong>MMSI</strong>, votre <strong>position GPS</strong> et l’heure (si la VHF est reliée au GPS).</li>
-                <li><strong>Si vous avez quelques secondes :</strong> sélectionnez la nature de la détresse via le menu <em>Distress Call</em> (incendie, voie d’eau, homme à la mer, abordage…).</li>
-              </ul>
-            </div>
-            <div class="health-item" style="margin-bottom:0;">
-              <div class="health-item-title">2. Après l’alerte ASN &amp; fausse alerte</div>
-              <ul class="health-item-list">
-                <li><strong>Message vocal sur Canal 16 :</strong> basculez sur le <strong>Canal 16</strong> et énoncez clairement : <em>« MAYDAY MAYDAY MAYDAY, ICI [Nom du navire x3], MMSI…, position, nature de la détresse, nombre de personnes à bord »</em>.</li>
-                <li><strong>Fausse alerte :</strong> n’éteignez pas la VHF ; annulez la procédure ASN selon le manuel de l’appareil et prévenez le CROSS (Canal 16 ou <strong>196</strong>).</li>
-              </ul>
-            </div>
-          </section>
-
-          <section class="card">
-            <h2 class="section-heading">🛟 Homme à la mer (MOB) — Manœuvre Quick Stop</h2>
-            <p class="section-sub">Réflexes immédiats de l’équipage et retour rapide sous le vent / au contact. Touchez le schéma pour l’agrandir.</p>
-
-            <div class="health-item">
-              <div class="health-item-title">Réflexes immédiats de l’équipage</div>
-              <ul class="health-item-list">
-                <li><strong>Alerter et lancer :</strong> crier <em>« Homme à la mer ! »</em>, lancer bouée couronne / perche / matériel flottant et désigner un <strong>guetteur fixe</strong> qui ne quitte jamais la personne des yeux (doigt tendu).</li>
-                <li><strong>Marquer la position :</strong> appuyer immédiatement sur la touche <strong>MOB</strong> du GPS/traceur ou relever le cap/position.</li>
-                <li><strong>Manœuvre Quick Stop :</strong> abattre légèrement / lofer selon le plan de voilure, engager un empannage contrôlé ou débrayer/réduire la propulsion, puis revenir doucement au contact en gardant la personne <strong>sous le vent du bateau</strong> (évitez de lui passer dessus ou de la frapper avec l’hélice/coque).</li>
-              </ul>
-            </div>
-
-            <div class="schema-box" onclick="openSchemaLightbox(this)" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSchemaLightbox(this);}">
-              <div class="schema-svg-wrap">
-                <span class="schema-zoom-hint">🔍 Agrandir</span>
-                <svg viewBox="0 0 600 235" width="100%" style="display:block;background:#e0f2fe;" aria-label="Schéma manœuvre Homme à la mer Quick Stop">
-                  <rect width="600" height="235" fill="#e0f2fe"/>
-                  <line x1="75" y1="14" x2="75" y2="54" stroke="#0b4a6f" stroke-width="3"/>
-                  <polygon points="75,62 68,48 82,48" fill="#0b4a6f"/>
-                  <text x="75" y="77" font-family="sans-serif" font-size="12" font-weight="bold" fill="#0b4a6f" text-anchor="middle">VENT</text>
-
-                  <!-- Trajectoire Quick Stop -->
-                  <path d="M 150,185 L 330,115 Q 430,78 445,125 Q 455,165 365,162" fill="none" stroke="#0284c7" stroke-width="2.5" stroke-dasharray="7,5"/>
-                  <polygon points="355,161 369,155 368,169" fill="#0284c7"/>
-
-                  <!-- Point MOB -->
-                  <circle cx="330" cy="115" r="10" fill="#dc2626" stroke="#ffffff" stroke-width="2"/>
-                  <text x="330" y="96" font-family="sans-serif" font-size="11" font-weight="bold" fill="#991b1b" text-anchor="middle">1. MOB + touche MOB GPS</text>
-
-                  <!-- Empannage / demi-tour -->
-                  <text x="485" y="102" font-family="sans-serif" font-size="11" font-weight="bold" fill="#0369a1" text-anchor="middle">2. Empannage /</text>
-                  <text x="485" y="116" font-family="sans-serif" font-size="11" font-weight="bold" fill="#0369a1" text-anchor="middle">demi-tour contrôlé</text>
-
-                  <!-- Approche finale -->
-                  <g transform="translate(335,162) rotate(172)">
-                    <path d="M-34,0 Q0,-16 38,0 Q0,16 -34,0 Z" fill="#169b78" stroke="#065f46" stroke-width="2"/>
-                    <line x1="-8" y1="0" x2="20" y2="14" stroke="#ffffff" stroke-width="2.5"/>
-                  </g>
-                  <text x="345" y="198" font-family="sans-serif" font-size="11" font-weight="bold" fill="#065f46" text-anchor="middle">3. Approche douce (personne sous le vent)</text>
-                </svg>
-              </div>
-              <div class="schema-caption">
-                <strong>Manœuvre Quick Stop :</strong> repère visuel permanent, touche MOB au GPS, demi-tour/empannage maîtrisé et approche finale en contrôlant le vent et l’hélice pour récupérer la personne en sécurité.
-              </div>
-            </div>
-          </section>
-
-          <section class="card">
-            <h2 class="section-heading">🔥 Voie d’eau &amp; incendie à bord</h2>
-            <p class="section-sub">Gestes prioritaires pour contenir le risque et alerter si besoin.</p>
-
-            <div class="health-item">
-              <div class="health-item-title">💧 Voie d’eau</div>
-              <ul class="health-item-list">
-                <li><strong>Localiser et réduire :</strong> identifier l’entrée d’eau (passe-coque, presse-étoupe, safran, coque) et réduire/stopper l’allure ou lofer pour relever la zone si possible.</li>
-                <li><strong>Assécher :</strong> mettre en route les pompes de cale (automatique et manuelle) et préparer seaux/éponges/chevilles en bois ou boudins anti-fuite.</li>
-                <li><strong>Alerter :</strong> si la montée d’eau dépasse les moyens de bord, préparer les gilets/radeau et contacter le CROSS (<strong>196</strong>) ou la <strong>VHF Canal 16</strong>.</li>
-              </ul>
-            </div>
-
-            <div class="health-item" style="margin-bottom:0;">
-              <div class="health-item-title">🔥 Incendie à bord</div>
-              <ul class="health-item-list">
-                <li><strong>Couper les sources :</strong> couper l’alimentation carburant (vanne gazole/essence/gaz) et isoler le circuit électrique concerné si accessible sans danger.</li>
-                <li><strong>Combattre et manœuvrer :</strong> utiliser l’extincteur adapté à la base des flammes (éviter l’eau sur feu électrique ou d’hydrocarbures), manœuvrer le bateau pour que le vent n’attise pas le foyer vers le carré/cockpit.</li>
-                <li><strong>Évacuer / appeler :</strong> si le feu n’est pas maîtrisé rapidement, prévenir le CROSS (<strong>196</strong>) / <strong>Canal 16</strong>, enfiler les gilets et préparer l’évacuation.</li>
-              </ul>
-            </div>
-          </section>
         </div>
 
-                <!-- SOUS-ONGLET : PANNES -->
         <div class="bonus-subpanel" id="subpanel-pannes">
           <section class="card">
             <h2 class="section-heading">🔧 Pannes à bord</h2>
@@ -1297,129 +1126,44 @@
           </section>
         </div>
 
-<!-- SOUS-ONGLET : SANTÉ -->
         <div class="bonus-subpanel" id="subpanel-sante">
           <section class="card">
             <h2 class="section-heading">🩺 Conduites à tenir à bord</h2>
             <p class="section-sub">Repères pratiques en attendant l’avis médical (CCMM Toulouse via le <strong>196</strong> ou <strong>+33 5 34 39 33 33</strong>).</p>
-
-            <div class="health-item">
-              <div class="health-item-title">🤢 Mal de mer</div>
-              <ul class="health-item-list">
-                <li>Installer la personne à l’air frais, en extérieur, à l’abri des embruns et des vapeurs de carburant.</li>
-                <li>Regarder l’horizon ou un point fixe éloigné (éviter les écrans et la lecture à l’intérieur).</li>
-                <li>Maintenir une hydratation fractionnée par petites gorgées et une alimentation légère.</li>
-              </ul>
-            </div>
-
-            <div class="health-item">
-              <div class="health-item-title">☀️ Coup de chaleur / déshydratation</div>
-              <ul class="health-item-list">
-                <li>Mettre à l’ombre ou sous capote/bimini, desserrer les vêtements et aérer.</li>
-                <li>Rafraîchir (eau fraîche sur le front, la nuque, les poignets) et faire boire de l’eau fraîche par petites gorgées si la personne est consciente.</li>
-                <li>Surveiller la conscience, la température et appeler le CROSS (<strong>196</strong>) / CCMM si confusion ou malaise.</li>
-              </ul>
-            </div>
-
-            <div class="health-item">
-              <div class="health-item-title">🩹 Plaie, coupure ou brûlure légère</div>
-              <ul class="health-item-list">
-                <li><strong>Coupure / saignement :</strong> comprimer fermement avec une compresse propre, laver à l’eau propre/sérum physiologique, désinfecter et panser.</li>
-                <li><strong>Brûlure thermique :</strong> refroidir à l’eau tempérée ruisselante (règle des 15 min environ) sans percer les cloques, puis protéger avec un pansement stérile non adhérent.</li>
-              </ul>
-            </div>
-
-            <div class="health-item">
-              <div class="health-item-title">🤕 Traumatisme crânien / choc sur la tête (bôme, mât, chute)</div>
-              <ul class="health-item-list">
-                <li><strong>Sécuriser et évaluer :</strong> stoppez ou réduisez l’allure si nécessaire, mettez la personne au repos à l’abri (allongée ou demi-assise selon confort) et vérifiez si elle est consciente et respire normalement.</li>
-                <li><strong>Signes d’alerte immédiate (CROSS 196 / CCMM) :</strong> perte de connaissance (même brève), somnolence inhabituelle, confusion, maux de tête intenses ou qui s’aggravent, vomissements, troubles de la parole ou de la vision, faiblesse/fourmillements d’un membre, saignement ou écoulement par l’oreille/le nez.</li>
-                <li><strong>En attendant les secours :</strong> gardez la personne immobile et au calme, surveillez sa conscience et sa respiration en continu, couvrez-la si besoin et évitez de lui donner à boire ou à manger en cas de trouble de conscience ou de nausée.</li>
-              </ul>
-            </div>
-
-            <div class="health-item">
-              <div class="health-item-title">🫀 Malaise / douleur thoracique ou gêne respiratoire</div>
-              <ul class="health-item-list">
-                <li><strong>Mettre au repos immédiat :</strong> arrêter tout effort, installer la personne au calme à l’abri (souvent en position demi-assise si gêne respiratoire) et desserrer les vêtements.</li>
-                <li><strong>Appeler sans attendre :</strong> contacter le CROSS (<strong>196</strong>) et/ou la téléconsultation médicale maritime <strong>CCMM Toulouse</strong> (<strong>+33 5 34 39 33 33</strong>).</li>
-                <li><strong>Surveiller :</strong> garder la personne rassurée, surveiller conscience, respiration et douleur, et garder le matériel de secours/oxygène (si présent à bord) à portée.</li>
-              </ul>
-            </div>
-
-            <div class="health-item">
-              <div class="health-item-title">🦴 Entorse, fracture ou luxation</div>
-              <ul class="health-item-list">
-                <li><strong>Immobiliser sans forcer :</strong> laisser le membre dans la position la moins douloureuse, ne jamais tenter de remettre un membre en place.</li>
-                <li><strong>Soutenir et refroidir :</strong> caler/immobiliser avec attelle ou écharpe, appliquer du froid protégé par un linge et surveiller la couleur, la chaleur et la sensibilité en aval.</li>
-              </ul>
-            </div>
-
-            <div class="health-item" style="margin-bottom:0;">
-              <div class="health-item-title">🧊 Hypothermie / sortie d’eau</div>
-              <ul class="health-item-list">
-                <li>Sortir la personne de l’eau horizontalement si possible, la mettre à l’abri du vent et retirer les vêtements mouillés.</li>
-                <li>Réchauffer progressivement (couverture de survie, vêtements secs, boisson chaude sucrée si consciente ; éviter l’alcool et les frottements brusques).</li>
-              </ul>
-            </div>
-          </section>
-
-          <section class="card">
-            <h2 class="section-heading">🧰 Trousse de pharmacie de bord</h2>
-            <p class="section-sub">Pensez à vérifier votre trousse avant chaque départ.</p>
-            <div class="health-item" style="margin-bottom:0;">
-              <ul class="health-item-list">
-                <li><strong>Dates et dotation :</strong> vérifier les dates de péremption, le réassort des compresses stériles, bandes, antiseptiques, pansements et antalgiques.</li>
-                <li><strong>Équipage :</strong> vérifier les traitements personnels de chacun à bord (asthme, allergies, anticoagulants, etc.) et leur accessibilité immédiate.</li>
-              </ul>
-            </div>
           </section>
         </div>
 
-        <!-- SOUS-ONGLET : OUTILS & RACCOURCIS -->
         <div class="bonus-subpanel" id="subpanel-outils">
           <section class="card">
             <h2 class="section-heading">🧭 Boîte à outils en mer</h2>
-            <p class="section-sub">Vos raccourcis en tête de liste, suivis des outils météo, mouillages et trafic AIS.</p>
-
             <div id="customShortcutsList" class="shortcuts-list" style="margin-top:0;margin-bottom:14px;"></div>
-
-
-
-            <div class="health-item" style="margin-bottom:0;background-color:#ffffff;">
-              <div class="health-item-title">⭐ Ajouter un raccourci dans la boîte à outils</div>
-              <p class="section-sub" style="margin-bottom:10px;">Chaque nouveau raccourci apparaît aussitôt en haut de la boîte à outils, et vous pouvez le déplacer avec ↑ / ↓ ou le supprimer avec ✕.</p>
-
-              <form id="shortcutForm" onsubmit="handleAddShortcut(event)">
-                <div class="shortcut-form-grid">
-                  <input type="text" id="shortcutNameInput" class="shortcut-input" placeholder="Nom (ex. Navionics, SHOM...)" required />
-                  <input type="text" id="shortcutUrlInput" class="shortcut-input" placeholder="Lien https://... (optionnel si note)" />
-                </div>
-                <div class="shortcut-form-grid">
-                  <select id="shortcutIconSelect" class="shortcut-select" aria-label="Icône">
-                    <option value="🧭">🧭 Navigation</option>
-                    <option value="💨">💨 Météo / Vent</option>
-                    <option value="⚓">⚓ Mouillage / Port</option>
-                    <option value="📡">📡 AIS / Trafic</option>
-                    <option value="⭐">⭐ Favori</option>
-                  </select>
-                  <input type="text" id="shortcutNoteInput" class="shortcut-input" placeholder="Précision (ex. Appli installée sur mobile)" />
-                </div>
-                <div class="shortcut-actions-row">
-                  <button type="submit" class="btn-primary-add">➕ Ajouter à la boîte à outils</button>
-                  <button type="button" class="btn-secondary-reset" onclick="resetShortcutsToDefault()">↺ Raccourcis par défaut</button>
-                </div>
-              </form>
-            </div>
+            <form id="shortcutForm" onsubmit="handleAddShortcut(event)">
+              <div class="shortcut-form-grid">
+                <input type="text" id="shortcutNameInput" class="shortcut-input" placeholder="Nom (ex. Navionics, SHOM...)" required />
+                <input type="text" id="shortcutUrlInput" class="shortcut-input" placeholder="Lien https://... (optionnel si note)" />
+              </div>
+              <div class="shortcut-form-grid">
+                <select id="shortcutIconSelect" class="shortcut-select" aria-label="Icône">
+                  <option value="🧭">🧭 Navigation</option>
+                  <option value="💨">💨 Météo / Vent</option>
+                  <option value="⚓">⚓ Mouillage / Port</option>
+                  <option value="📡">📡 AIS / Trafic</option>
+                  <option value="⭐">⭐ Favori</option>
+                </select>
+                <input type="text" id="shortcutNoteInput" class="shortcut-input" placeholder="Précision (ex. Appli installée sur mobile)" />
+              </div>
+              <div class="shortcut-actions-row">
+                <button type="submit" class="btn-primary-add">➕ Ajouter à la boîte à outils</button>
+                <button type="button" class="btn-secondary-reset" onclick="resetShortcutsToDefault()">↺ Raccourcis par défaut</button>
+              </div>
+            </form>
           </section>
         </div>
 
-        <!-- SOUS-ONGLET : RÈGLES DE BARRE -->
         <div class="bonus-subpanel" id="subpanel-regles">
           <section class="card">
             <h2 class="section-heading">⛵ Règles de barre &amp; régate</h2>
             <p class="section-sub">Touchez un schéma pour l’agrandir.</p>
-
             <div class="schema-box" onclick="openSchemaLightbox(this)" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSchemaLightbox(this);}">
               <div class="schema-svg-wrap">
                 <span class="schema-zoom-hint">🔍 Agrandir</span>
@@ -1428,13 +1172,11 @@
                   <line x1="300" y1="10" x2="300" y2="50" stroke="#0b4a6f" stroke-width="3"/>
                   <polygon points="300,58 293,44 307,44" fill="#0b4a6f"/>
                   <text x="300" y="73" font-family="sans-serif" font-size="13" font-weight="bold" fill="#0b4a6f" text-anchor="middle">VENT</text>
-
                   <g transform="translate(175,142) rotate(-35)">
                     <path d="M-42,0 Q0,-20 46,0 Q0,20 -42,0 Z" fill="#169b78" stroke="#065f46" stroke-width="2"/>
                     <line x1="-10" y1="0" x2="26" y2="18" stroke="#ffffff" stroke-width="3"/>
                   </g>
                   <text x="155" y="192" font-family="sans-serif" font-size="12" font-weight="bold" fill="#065f46" text-anchor="middle">Tribord amure : PRIORITAIRE</text>
-
                   <g transform="translate(425,142) rotate(-145)">
                     <path d="M-42,0 Q0,-20 46,0 Q0,20 -42,0 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="2"/>
                     <line x1="-10" y1="0" x2="26" y2="-18" stroke="#ffffff" stroke-width="3"/>
@@ -1443,155 +1185,26 @@
                 </svg>
               </div>
               <div class="schema-caption">
-                <strong>1. Routes sur bords opposés :</strong> le voilier <strong>tribord amure</strong> (vent reçu par la droite) est prioritaire sur le voilier <strong>bâbord amure</strong>.
-              </div>
-            </div>
-
-            <div class="schema-box" onclick="openSchemaLightbox(this)" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSchemaLightbox(this);}">
-              <div class="schema-svg-wrap">
-                <span class="schema-zoom-hint">🔍 Agrandir</span>
-                <svg viewBox="0 0 600 230" width="100%" style="display:block;background:#e0f2fe;" aria-label="Schéma voilier sous le vent prioritaire sur le voilier au vent">
-                  <rect width="600" height="230" fill="#e0f2fe"/>
-                  <line x1="85" y1="14" x2="85" y2="54" stroke="#0b4a6f" stroke-width="3"/>
-                  <polygon points="85,62 78,48 92,48" fill="#0b4a6f"/>
-                  <text x="85" y="77" font-family="sans-serif" font-size="12" font-weight="bold" fill="#0b4a6f" text-anchor="middle">VENT</text>
-
-                  <text x="350" y="34" font-family="sans-serif" font-size="11" font-weight="bold" fill="#0369a1" text-anchor="middle">Même amure · Dépassement / rapprochement</text>
-
-                  <g transform="translate(335,76) rotate(-25)">
-                    <path d="M-38,0 Q0,-18 42,0 Q0,18 -38,0 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="2"/>
-                    <line x1="-8" y1="0" x2="24" y2="16" stroke="#ffffff" stroke-width="2.5"/>
-                  </g>
-                  <text x="465" y="80" font-family="sans-serif" font-size="11" font-weight="bold" fill="#991b1b" text-anchor="middle">Au vent : S’ÉCARTE</text>
-
-                  <line x1="210" y1="115" x2="530" y2="115" stroke="#0284c7" stroke-width="1.5" stroke-dasharray="5,5" opacity="0.65"/>
-
-                  <g transform="translate(335,156) rotate(-25)">
-                    <path d="M-38,0 Q0,-18 42,0 Q0,18 -38,0 Z" fill="#169b78" stroke="#065f46" stroke-width="2"/>
-                    <line x1="-8" y1="0" x2="24" y2="16" stroke="#ffffff" stroke-width="2.5"/>
-                  </g>
-                  <text x="465" y="160" font-family="sans-serif" font-size="11" font-weight="bold" fill="#065f46" text-anchor="middle">Sous le vent : PRIORITAIRE</text>
-                </svg>
-              </div>
-              <div class="schema-caption">
-                <strong>2. Même amure — Sous le vent prioritaire :</strong> sur le même bord, le voilier <strong>sous le vent</strong> est prioritaire sur le voilier <strong>au vent</strong>.
-              </div>
-            </div>
-
-            <div class="schema-box" onclick="openSchemaLightbox(this)" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSchemaLightbox(this);}">
-              <div class="schema-svg-wrap">
-                <span class="schema-zoom-hint">🔍 Agrandir</span>
-                <svg viewBox="0 0 600 230" width="100%" style="display:block;background:#e0f2fe;" aria-label="Schéma engagement et passage à la marque">
-                  <rect width="600" height="230" fill="#e0f2fe"/>
-                  <line x1="85" y1="14" x2="85" y2="54" stroke="#0b4a6f" stroke-width="3"/>
-                  <polygon points="85,62 78,48 92,48" fill="#0b4a6f"/>
-                  <text x="85" y="77" font-family="sans-serif" font-size="12" font-weight="bold" fill="#0b4a6f" text-anchor="middle">VENT</text>
-
-                  <circle cx="390" cy="115" r="78" fill="none" stroke="#0284c7" stroke-width="1.5" stroke-dasharray="6,5" opacity="0.65"/>
-                  <text x="390" y="30" font-family="sans-serif" font-size="11" font-weight="bold" fill="#0369a1" text-anchor="middle">Zone de marque (3 longueurs)</text>
-
-                  <circle cx="390" cy="115" r="11" fill="#f97316" stroke="#9a3412" stroke-width="2"/>
-                  <text x="390" y="142" font-family="sans-serif" font-size="11" font-weight="bold" fill="#9a3412" text-anchor="middle">MARQUE</text>
-
-                  <g transform="translate(260,82) rotate(-20)">
-                    <path d="M-36,0 Q0,-17 40,0 Q0,17 -36,0 Z" fill="#169b78" stroke="#065f46" stroke-width="2"/>
-                    <line x1="-8" y1="0" x2="22" y2="15" stroke="#ffffff" stroke-width="2.5"/>
-                  </g>
-                  <text x="235" y="64" font-family="sans-serif" font-size="11" font-weight="bold" fill="#065f46" text-anchor="middle">Intérieur : place à la marque</text>
-
-                  <g transform="translate(225,135) rotate(-10)">
-                    <path d="M-36,0 Q0,-17 40,0 Q0,17 -36,0 Z" fill="#2563eb" stroke="#1e3a8a" stroke-width="2"/>
-                    <line x1="-8" y1="0" x2="22" y2="15" stroke="#ffffff" stroke-width="2.5"/>
-                  </g>
-                  <text x="200" y="168" font-family="sans-serif" font-size="11" font-weight="bold" fill="#1e3a8a" text-anchor="middle">Extérieur : laisse la place</text>
-                </svg>
-              </div>
-              <div class="schema-caption">
-                <strong>3. Engagement &amp; marque (3 longueurs) :</strong> quand le premier bateau entre dans la zone des 3 longueurs de coque autour de la marque, le bateau engagé à l’intérieur a droit à la <strong>place à la marque</strong>.
-              </div>
-            </div>
-            <div class="schema-box" onclick="openSchemaLightbox(this)" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSchemaLightbox(this);}">
-              <div class="schema-svg-wrap">
-                <span class="schema-zoom-hint">🔍 Agrandir</span>
-                <svg viewBox="0 0 600 230" width="100%" style="display:block;background:#e0f2fe;" aria-label="Schéma priorité bateau à moteur vs voilier">
-                  <rect width="600" height="230" fill="#e0f2fe"/>
-                  <text x="300" y="30" font-family="sans-serif" font-size="12" font-weight="bold" fill="#0b4a6f" text-anchor="middle">Navigation générale (hors régate) · Moteur vs Voilier</text>
-
-                  <!-- Bateau à moteur -->
-                  <g transform="translate(185,118) rotate(-25)">
-                    <path d="M-42,0 L32,-14 L46,0 L32,14 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="2"/>
-                    <rect x="-12" y="-8" width="22" height="16" rx="3" fill="#fecaca" stroke="#7f1d1d" stroke-width="1.5"/>
-                  </g>
-                  <text x="185" y="175" font-family="sans-serif" font-size="12" font-weight="bold" fill="#991b1b" text-anchor="middle">Bateau à moteur : S’ÉCARTE</text>
-                  <text x="185" y="192" font-family="sans-serif" font-size="11" fill="#7f1d1d" text-anchor="middle">(manœuvre plus aisée)</text>
-
-                  <!-- Voilier -->
-                  <g transform="translate(415,118) rotate(155)">
-                    <path d="M-38,0 Q0,-18 42,0 Q0,18 -38,0 Z" fill="#169b78" stroke="#065f46" stroke-width="2"/>
-                    <line x1="-8" y1="0" x2="24" y2="16" stroke="#ffffff" stroke-width="2.5"/>
-                  </g>
-                  <text x="415" y="175" font-family="sans-serif" font-size="12" font-weight="bold" fill="#065f46" text-anchor="middle">Voilier faisant route à la voile</text>
-                  <text x="415" y="192" font-family="sans-serif" font-size="11" fill="#065f46" text-anchor="middle">(sauf dépassement / navire à capacité restreinte)</text>
-                </svg>
-              </div>
-              <div class="schema-caption">
-                <strong>4. Bateau à moteur vs voilier :</strong> en règle générale (hors dépassement ou cas particuliers comme navire à capacité de manœuvre restreinte, pêche ou chenal étroit), le <strong>navire à propulsion mécanique</strong> s’écarte de la route d’un <strong>navire à voile</strong>.
+                <strong>1. Routes sur bords opposés :</strong> le voilier <strong>tribord amure</strong> est prioritaire sur le voilier <strong>bâbord amure</strong>.
               </div>
             </div>
           </section>
         </div>
 
-        <!-- SOUS-ONGLET : MÉMO VHF -->
         <div class="bonus-subpanel" id="subpanel-memo">
           <section class="card">
             <h2 class="section-heading">📋 Mémo VHF &amp; alphabet de transmission</h2>
-            <p class="section-sub">L’essentiel à portée de main : réglages, appels, priorités et épellation <strong>Alpha, Bravo, Charlie, Delta…</strong> (avec pavillons).</p>
-
-            <div class="health-item">
-              <div class="health-item-title">1. Réglages &amp; prise de parole</div>
-              <ul class="health-item-list">
-                <li><strong>Squelch :</strong> réglez-le juste au seuil où le bruit de fond disparaît.</li>
-                <li><strong>Puissance :</strong> <strong>1 W</strong> au port ou à proximité, <strong>25 W</strong> pour la longue portée.</li>
-                <li><strong>Méthode :</strong> écoutez avant d’émettre, parlez calmement, concluez par <em>« À vous »</em> puis <em>« Terminé »</em>.</li>
-              </ul>
-            </div>
-
-            <div class="health-item">
-              <div class="health-item-title">2. Priorité des messages</div>
-              <ul class="health-item-list">
-                <li><strong>MAYDAY :</strong> détresse grave et imminente (vie humaine ou navire menacé).</li>
-                <li><strong>PAN PAN :</strong> urgence sérieuse sans détresse vitale immédiate (panne, avarie, aide médicale).</li>
-                <li><strong>SÉCURITÉ :</strong> information de sécurité (météo, navigation).</li>
-              </ul>
-            </div>
-
-            <div class="health-item">
-              <div class="health-item-title">3. Appel port &amp; structure de message</div>
-              <ul class="health-item-list">
-                <li><strong>Appel :</strong> <em>« [Port x3], ici [Bateau x3] »</em>, puis bascule sur le <strong>canal de travail</strong> demandé.</li>
-                <li><strong>En cas d’urgence/détresse :</strong> nom + indicatif/MMSI, position, nature du problème, aide souhaitée et nombre de personnes à bord.</li>
-              </ul>
-            </div>
-
-            <div class="health-item" style="margin-bottom:0;">
-              <div class="health-item-title">4. Alphabet phonétique &amp; pavillons (A–Z)</div>
-              <p class="section-sub" style="margin-bottom:8px;">Utile pour épeler un nom de bateau, un port ou un indicatif, ou lire un pavillon à la mer.</p>
-              <div id="phoneticAlphabetList" class="lexique-card-list"></div>
-            </div>
+            <div id="phoneticAlphabetList" class="lexique-card-list"></div>
           </section>
         </div>
 
-        <!-- SOUS-ONGLET : LEXIQUE & TRADUCTIONS -->
         <div class="bonus-subpanel" id="subpanel-lexique">
           <section class="card">
             <h2 class="section-heading">🌍 Traduction des phrases VHF (port &amp; mouillage)</h2>
-            <p class="section-sub">Touchez un drapeau (<strong>🇬🇧</strong>, <strong>🇮🇹</strong>, <strong>🇪🇸</strong>) sous la phrase en français pour afficher sa traduction, puis <strong>Effacer</strong> pour la masquer.</p>
             <div id="vhfPhrasesContainer" class="memo-phrase-list"></div>
           </section>
-
           <section class="card">
             <h2 class="section-heading">📖 Lexique nautique multilingue</h2>
-            <p class="section-sub">Touchez le drapeau voulu à côté du terme français (un second clic le masque).</p>
             <div id="lexiqueContainer"></div>
           </section>
         </div>
@@ -1601,6 +1214,7 @@
         <section class="card">
           <h2 class="section-heading">Aide</h2>
           <ul class="help-list">
+            <li><strong>Agrandir une photo :</strong> touchez la photo d’accueil ou le portrait d’un membre pour l’afficher en grand.</li>
             <li><strong>Tri libre :</strong> la liste conserve l’ordre naturel des fiches sans tri forcé.</li>
             <li><strong>Recherche libre :</strong> tapez un prénom, un nom, un voilier, un modèle de bateau, un numéro de licence ou un rôle directement dans la barre de recherche.</li>
             <li><strong>Filtre par rôle :</strong> sélectionnez un rôle dans la liste déroulante (incluant <em>Sympathisants</em>).</li>
@@ -1611,10 +1225,10 @@
     </main>
   </div>
 
-    <div id="schemaLightbox" class="schema-lightbox" role="dialog" aria-modal="true" aria-labelledby="schemaLightboxTitle" onclick="if(event.target===this)closeSchemaLightbox()">
+  <div id="schemaLightbox" class="schema-lightbox" role="dialog" aria-modal="true" aria-labelledby="schemaLightboxTitle" onclick="if(event.target===this)closeSchemaLightbox()">
     <div class="schema-lightbox-card">
       <div class="schema-lightbox-top">
-        <div id="schemaLightboxTitle" class="schema-lightbox-title">Schéma agrandi</div>
+        <div id="schemaLightboxTitle" class="schema-lightbox-title">Aperçu agrandi</div>
         <button type="button" class="btn-close-lightbox" onclick="closeSchemaLightbox()">✕ Fermer</button>
       </div>
       <div id="schemaLightboxBody" class="schema-lightbox-body"></div>
@@ -1630,9 +1244,8 @@
     const SYNC_TIME_KEY = "ycl_trombi_membre_sync_v2";
     const HERO_PHOTO_KEY = "ycl_trombi_membre_hero_v2";
 
-    const DEFAULT_HERO_SVG = "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20800%20500%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230b4a6f%22/%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%237dd3fc%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id%3D%22sea%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230284c7%22/%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%230f172a%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%22800%22%20height%3D%22335%22%20fill%3D%22url%28%23sky%29%22/%3E%3Cpath%20d%3D%22M0%20305%20Q160%20270%20330%20300%20T660%20290%20T800%20302%20L800%20335%20L0%20335%20Z%22%20fill%3D%22%23334155%22%20opacity%3D%220.5%22/%3E%3Crect%20y%3D%22330%22%20width%3D%22800%22%20height%3D%22170%22%20fill%3D%22url%28%23sea%22/%3E%3Cpath%20d%3D%22M165%20352%20L345%20352%20L322%20378%20L182%20378%20Z%22%20fill%3D%22%23ffffff%22/%3E%3Cline%20x1%3D%22260%22%20y1%3D%22105%22%20x2%3D%22260%22%20y2%3D%22352%22%20stroke%3D%22%231e293b%22%20stroke-width%3D%224%22/%3E%3Cpath%20d%3D%22M256%20115%20L188%20340%20L256%20340%20Z%22%20fill%3D%22%23f8fafc%22/%3E%3Cpath%20d%3D%22M264%20120%20Q342%20220%20330%20340%20L264%20340%20Z%22%20fill%3D%22%23dc2626%22/%3E%3Cpath%20d%3D%22M395%20366%20L615%20366%20L588%20396%20L415%20396%20Z%22%20fill%3D%22%23ffffff%22/%3E%3Cline%20x1%3D%22510%22%20y1%3D%2292%22%20x2%3D%22510%22%20y2%3D%22366%22%20stroke%3D%22%231e293b%22%20stroke-width%3D%224%22/%3E%3Cpath%20d%3D%22M506%20102%20L435%20352%20L506%20352%20Z%22%20fill%3D%22%23e2e8f0%22/%3E%3Cpath%20d%3D%22M514%20102%20Q620%20208%20598%20352%20L514%20352%20Z%22%20fill%3D%22%23169b78%22/%3E%3Ctext%20x%3D%22400%22%20y%3D%22452%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22bold%22%20fill%3D%22%23ffffff%22%20text-anchor%3D%22middle%22%3EYacht%20Club%20du%20Lavandou%3C/text%3E%3C/svg%3E";
+    const DEFAULT_HERO_SVG = "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20800%20500%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230b4a6f%22/%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%237dd3fc%22/%3E%3C/linearGradient%3E%3ClinearGradient%20id%3D%22sea%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%230284c7%22/%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%230f172a%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%22800%22%20height%3D%22335%22%20fill%3D%22url%28%23sky%29%22/%3E%3Cpath%20d%3D%22M0%20305%20Q160%20270%20330%20300%20T660%20290%20T800%20302%20L800%20335%20L0%20335%20Z%22%20fill%3D%22%23334155%22%20opacity%3D%220.5%22/%3E%3Crect%20y%3D%22330%22%20width%3D%22800%22%20height%3D%22170%22%20fill%3D%22url%28%23sea%29%22/%3E%3Cpath%20d%3D%22M165%20352%20L345%20352%20L322%20378%20L182%20378%20Z%22%20fill%3D%22%23ffffff%22/%3E%3Cline%20x1%3D%22260%22%20y1%3D%22105%22%20x2%3D%22260%22%20y2%3D%22352%22%20stroke%3D%22%231e293b%22%20stroke-width%3D%224%22/%3E%3Cpath%20d%3D%22M256%20115%20L188%20340%20L256%20340%20Z%22%20fill%3D%22%23f8fafc%22/%3E%3Cpath%20d%3D%22M264%20120%20Q342%20220%20330%20340%20L264%20340%20Z%22%20fill%3D%22%23dc2626%22/%3E%3Cpath%20d%3D%22M395%20366%20L615%20366%20L588%20396%20L415%20396%20Z%22%20fill%3D%22%23ffffff%22/%3E%3Cline%20x1%3D%22510%22%20y1%3D%2292%22%20x2%3D%22510%22%20y2%3D%22366%22%20stroke%3D%22%231e293b%22%20stroke-width%3D%224%22/%3E%3Cpath%20d%3D%22M506%20102%20L435%20352%20L506%20352%20Z%22%20fill%3D%22%23e2e8f0%22/%3E%3Cpath%20d%3D%22M514%20102%20Q620%20208%20598%20352%20L514%20352%20Z%22%20fill%3D%22%23169b78%22/%3E%3Ctext%20x%3D%22400%22%20y%3D%22452%22%20font-family%3D%22sans-serif%22%20font-size%3D%2224%22%20font-weight%3D%22bold%22%20fill%3D%22%23ffffff%22%20text-anchor%3D%22middle%22%3EYacht%20Club%20du%20Lavandou%3C/text%3E%3C/svg%3E";
     const DEFAULT_AVATAR = "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20fill%3D%22%23cbd5e1%22/%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2238%22%20r%3D%2218%22%20fill%3D%22%2364748b%22/%3E%3Cpath%20d%3D%22M20%2088%20C20%2068%2080%2068%2080%2088%22%20fill%3D%22%2364748b%22/%3E%3C/svg%3E";
-
 
     const $ = (id) => document.getElementById(id);
     const esc = (t) => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -1846,6 +1459,14 @@
       showToast("Illustration par défaut rétablie.");
     }
 
+    function openPhotoLightbox(src, captionText = "", titleText = "Photo agrandie") {
+      if (!src) return;
+      $("schemaLightboxTitle").textContent = titleText;
+      $("schemaLightboxBody").innerHTML = `<img src="${esc(src)}" alt="${esc(captionText || titleText)}" />`;
+      $("schemaLightboxCaption").textContent = captionText || "";
+      $("schemaLightbox").classList.add("is-open");
+    }
+
     function renderMembers() {
       const q = nk($("searchInput").value);
       const selectedRole = $("roleFilterSelect") ? $("roleFilterSelect").value : "";
@@ -1871,6 +1492,7 @@
         const displayName = `${esc(m.firstName)} ${esc(m.lastName)}`.trim() || "Membre";
         const cleanTel = (m.phone || "").replace(/[^+\d]/g, "");
         const waDigits = toWhatsAppDigits(m.phone);
+        const avatarSrc = safeImgSrc(m.photo);
 
         const quickTags = [];
         if (m.role) quickTags.push(`<span class="quick-pill">🏷️ ${esc(m.role)}</span>`);
@@ -1903,7 +1525,14 @@
           <article class="member-card">
             <div class="member-header-row">
               <div class="member-identity">
-                <img src="${safeImgSrc(m.photo)}" alt="${displayName}" class="member-avatar" onerror="this.onerror=null;this.src=DEFAULT_AVATAR;" />
+                <img
+                  src="${avatarSrc}"
+                  alt="${displayName}"
+                  class="member-avatar"
+                  title="Toucher pour agrandir"
+                  onclick="event.stopPropagation(); openPhotoLightbox(this.src, '${esc(displayName)}', 'Portrait — ${esc(displayName)}')"
+                  onerror="this.onerror=null;this.src=DEFAULT_AVATAR;"
+                />
                 <div class="member-info">
                   <div class="member-name">${displayName}</div>
                   ${m.boat ? `<div class="member-subtitle">⛵ ${esc(m.boat)}</div>` : ""}
@@ -1939,14 +1568,6 @@
       renderMembers();
     }
 
-    const hadLocal = loadLocal();
-    if (!hadLocal) members = [];
-    try { updateHeroDisplay(localStorage.getItem(HERO_PHOTO_KEY)); } catch (e) {}
-    refreshRoleOptions();
-    renderMembers();
-    fetchRemoteMembers(false);
-  
-    
     function showBonusSubtab(subtabName) {
       document.querySelectorAll(".bonus-subtab-btn").forEach((btn) => {
         btn.classList.toggle("is-active", btn.dataset.subtab === subtabName);
@@ -1982,17 +1603,14 @@
       }
     });
 
-
     const SHORTCUTS_KEY = "ycl_trombi_custom_shortcuts_v1";
     const DEFAULT_SHORTCUTS = [
-      { id: "sc_windy", icon: "💨", title: "Windy", url: "https://www.windy.com/?43.138,6.370,11", note: "Cartes vent, houle & rafales (AROME, ECMWF, ICON)" },
+      { id: "sc_windy", icon: "💨", title: "Windy", url: "https://www.windy.com/?43.138,6.370,11", note: "Cartes vent, houle & rafales" },
       { id: "sc_navily", icon: "⚓", title: "Navily", url: "https://www.navily.com/", note: "Guide des mouillages & ports" },
-      { id: "sc_marinetraffic", icon: "📡", title: "MarineTraffic", url: "https://www.marinetraffic.com/en/ais/home/centerx:6.37/centery:43.13/zoom:11", note: "Trafic AIS en direct" },
-      { id: "sc_vesselfinder", icon: "🛳️", title: "VesselFinder", url: "https://www.vesselfinder.com/?lat=43.13&lon=6.37&zoom=11", note: "Suivi AIS des navires" }
+      { id: "sc_marinetraffic", icon: "📡", title: "MarineTraffic", url: "https://www.marinetraffic.com/en/ais/home/centerx:6.37/centery:43.13/zoom:11", note: "Trafic AIS en direct" }
     ];
 
     let customShortcuts = [];
-    let draggedShortcutId = null;
 
     function loadCustomShortcuts() {
       try {
@@ -2000,14 +1618,7 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed)) {
-            const seenKeys = new Set();
-            customShortcuts = parsed.filter((item) => {
-              if (!item || !item.title) return false;
-              const k = String(item.url || item.title).trim().toLowerCase().replace(/\/+$/, "");
-              if (seenKeys.has(k)) return false;
-              seenKeys.add(k);
-              return true;
-            });
+            customShortcuts = parsed;
             return;
           }
         }
@@ -2029,38 +1640,25 @@
     function renderCustomShortcuts() {
       const container = $("customShortcutsList");
       if (!container) return;
-
       if (!customShortcuts.length) {
-        container.innerHTML = '<div class="empty">Aucun raccourci enregistré. Utilisez le formulaire ci-dessus pour en ajouter.</div>';
+        container.innerHTML = '<div class="empty">Aucun raccourci enregistré.</div>';
         return;
       }
-
       container.innerHTML = customShortcuts.map((sc, index) => {
         const safeUrl = normalizeUrl(sc.url);
-        const linkAttr = safeUrl
-          ? `href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer"`
-          : `href="javascript:void(0)" onclick="showToast('${esc(sc.title)} : raccourci mémo local')"`;
-
+        const linkAttr = safeUrl ? `href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer"` : `href="javascript:void(0)"`;
         return `
-          <div
-            class="shortcut-tile"
-            draggable="true"
-            data-id="${esc(sc.id)}"
-            ondragstart="onShortcutDragStart(event, '${esc(sc.id)}')"
-            ondragover="onShortcutDragOver(event)"
-            ondrop="onShortcutDrop(event, '${esc(sc.id)}')"
-            ondragend="onShortcutDragEnd(event)"
-          >
-            <span class="shortcut-drag-handle" title="Glisser pour déplacer" aria-label="Déplacer">☰</span>
+          <div class="shortcut-tile">
+            <span class="shortcut-drag-handle">☰</span>
             <a ${linkAttr} class="shortcut-main-link">
               <div class="shortcut-title">${esc(sc.icon || "⭐")} ${esc(sc.title)}</div>
               ${safeUrl ? `<div class="shortcut-url">${esc(safeUrl)}</div>` : ""}
               ${sc.note ? `<div class="shortcut-note-badge">${esc(sc.note)}</div>` : ""}
             </a>
             <div class="shortcut-controls">
-              <button type="button" class="shortcut-mini-btn" onclick="moveShortcut(${index}, -1)" ${index === 0 ? "disabled" : ""} aria-label="Monter">↑</button>
-              <button type="button" class="shortcut-mini-btn" onclick="moveShortcut(${index}, 1)" ${index === customShortcuts.length - 1 ? "disabled" : ""} aria-label="Descendre">↓</button>
-              <button type="button" class="shortcut-remove-btn" onclick="removeShortcut('${esc(sc.id)}')" aria-label="Supprimer">✕</button>
+              <button type="button" class="shortcut-mini-btn" onclick="moveShortcut(${index}, -1)" ${index === 0 ? "disabled" : ""}>↑</button>
+              <button type="button" class="shortcut-mini-btn" onclick="moveShortcut(${index}, 1)" ${index === customShortcuts.length - 1 ? "disabled" : ""}>↓</button>
+              <button type="button" class="shortcut-remove-btn" onclick="removeShortcut('${esc(sc.id)}')">✕</button>
             </div>
           </div>
         `;
@@ -2070,21 +1668,16 @@
     function handleAddShortcut(ev) {
       ev.preventDefault();
       const title = $("shortcutNameInput").value.trim();
-      const url = normalizeUrl($("shortcutUrlInput").value);
-      const icon = $("shortcutIconSelect").value || "⭐";
-      const note = $("shortcutNoteInput").value.trim();
       if (!title) return;
-
       customShortcuts.unshift({
-        id: "sc_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6),
-        icon,
+        id: makeId(),
+        icon: $("shortcutIconSelect").value || "⭐",
         title,
-        url,
-        note
+        url: normalizeUrl($("shortcutUrlInput").value),
+        note: $("shortcutNoteInput").value.trim()
       });
       saveCustomShortcuts();
       renderCustomShortcuts();
-
       $("shortcutNameInput").value = "";
       $("shortcutUrlInput").value = "";
       $("shortcutNoteInput").value = "";
@@ -2101,11 +1694,9 @@
     }
 
     function removeShortcut(id) {
-      const found = customShortcuts.find((s) => s.id === id);
       customShortcuts = customShortcuts.filter((s) => s.id !== id);
       saveCustomShortcuts();
       renderCustomShortcuts();
-      if (found) showToast("Raccourci retiré : " + found.title);
     }
 
     function resetShortcutsToDefault() {
@@ -2115,437 +1706,14 @@
       showToast("Raccourcis par défaut rétablis.");
     }
 
-    function onShortcutDragStart(ev, id) {
-      draggedShortcutId = id;
-      if (ev.dataTransfer) {
-        ev.dataTransfer.effectAllowed = "move";
-        ev.dataTransfer.setData("text/plain", id);
-      }
-      if (ev.currentTarget) ev.currentTarget.classList.add("is-dragging");
-    }
-
-    function onShortcutDragOver(ev) {
-      ev.preventDefault();
-      if (ev.dataTransfer) ev.dataTransfer.dropEffect = "move";
-      if (ev.currentTarget && ev.currentTarget.dataset.id !== draggedShortcutId) {
-        ev.currentTarget.classList.add("is-drag-over");
-      }
-    }
-
-    function onShortcutDrop(ev, targetId) {
-      ev.preventDefault();
-      document.querySelectorAll(".shortcut-tile.is-drag-over").forEach((el) => el.classList.remove("is-drag-over"));
-      const sourceId = draggedShortcutId || (ev.dataTransfer ? ev.dataTransfer.getData("text/plain") : "");
-      if (!sourceId || sourceId === targetId) return;
-
-      const fromIdx = customShortcuts.findIndex((s) => s.id === sourceId);
-      const toIdx = customShortcuts.findIndex((s) => s.id === targetId);
-      if (fromIdx === -1 || toIdx === -1) return;
-
-      const [moved] = customShortcuts.splice(fromIdx, 1);
-      customShortcuts.splice(toIdx, 0, moved);
-      saveCustomShortcuts();
-      renderCustomShortcuts();
-    }
-
-    function onShortcutDragEnd(ev) {
-      draggedShortcutId = null;
-      document.querySelectorAll(".shortcut-tile.is-dragging, .shortcut-tile.is-drag-over").forEach((el) => {
-        el.classList.remove("is-dragging", "is-drag-over");
-      });
-    }
-
-
-
-
-    const VHF_PHRASES_DATA = [
-      {
-        id: "port_entry",
-        tag: "Entrée au port",
-        fr: "« [Nom du port], ici le voilier [Nom du bateau]. Bonjour, demande d’autorisation d’entrer dans votre port. »",
-        en: "« [Port name], this is sailing vessel [Boat name]. Good morning/afternoon, requesting permission to enter your port. »",
-        it: "« [Nome del porto], qui barca a vela [Nome della barca]. Buongiorno/Buonasera, chiedo autorizzazione per entrare in porto. »",
-        es: "« [Nombre del puerto], aquí velero [Nombre del barco]. Buenos días/buenas tardes, solicito permiso para entrar en su puerto. »"
-      },
-      {
-        id: "berth_night",
-        tag: "Place pour une nuit",
-        fr: "« Est-il possible d’avoir une place pour une nuit pour un voilier de [X] mètres ? »",
-        en: "« Is a berth available for one night for a sailing boat of [X] meters? »",
-        it: "« È possibile avere un posto per una notte per una barca a vela di [X] metri? »",
-        es: "« ¿Es posible tener un amarre por una noche para un velero de [X] metros? »"
-      },
-      {
-        id: "working_channel",
-        tag: "Canal de travail",
-        fr: "« Sur quel canal de travail pouvons-nous passer ? »",
-        en: "« Which working channel should we switch to? »",
-        it: "« Su quale canale di lavoro possiamo passare? »",
-        es: "« ¿A qué canal de trabajo podemos cambiar? »"
-      },
-      {
-        id: "acknowledged",
-        tag: "Bien reçu",
-        fr: "« Bien reçu, nous nous dirigeons vers la place indiquée. Merci. »",
-        en: "« Received, proceeding to the assigned berth. Thank you. »",
-        it: "« Ricevuto, ci dirigiamo al posto assegnato. Grazie. »",
-        es: "« Recibido, nos dirigimos al amarre asignado. Gracias. »"
-      },
-      {
-        id: "say_again",
-        tag: "Faire répéter",
-        fr: "« Pouvez-vous répéter, votre message est difficile à lire ? »",
-        en: "« Say again, your transmission is hard to read. »",
-        it: "« Può ripetere, la comunicazione è poco chiara? »",
-        es: "« Repita por favor, su mensaje se recibe mal. »"
-      },
-      {
-        id: "anchoring",
-        tag: "Mouillage",
-        fr: "« Est-il autorisé de mouiller dans cette zone / baie ? »",
-        en: "« Is anchoring permitted in this area / bay? »",
-        it: "« È consentito dare fondo / ancorare in questa zona / baia? »",
-        es: "« ¿Está permitido fondear en esta zona / bahía? »"
-      },
-      {
-        id: "depth",
-        tag: "Profondeur",
-        fr: "« Quelle est la profondeur près du quai / de la panne ? »",
-        en: "« What is the depth alongside the quay / pontoon? »",
-        it: "« Qual è il fondale lungo la banchina / il pontile? »",
-        es: "« ¿Cuál es la profundidad junto al muelle / pantalán? »"
-      }
-    ];
-
-    const phraseLangById = {};
-
-    function togglePhraseLang(id, lang) {
-      phraseLangById[id] = phraseLangById[id] === lang ? "" : lang;
-      renderVhfPhrases();
-    }
-
-    function renderVhfPhrases() {
-      const container = $("vhfPhrasesContainer");
-      if (!container) return;
-      const flagLabels = { en: "🇬🇧", it: "🇮🇹", es: "🇪🇸" };
-
-      container.innerHTML = VHF_PHRASES_DATA.map((item) => {
-        const activeLang = phraseLangById[item.id] || "";
-        const translatedText = activeLang ? item[activeLang] : "";
-        return `
-          <div class="memo-phrase-card">
-            <div class="memo-phrase-tag">${esc(item.tag)}</div>
-            <div class="memo-phrase-quote">${esc(item.fr)}</div>
-            <div class="flag-bar">
-              <button type="button" class="flag-btn ${activeLang === "en" ? "is-active" : ""}" onclick="togglePhraseLang('${esc(item.id)}', 'en')">🇬🇧</button>
-              <button type="button" class="flag-btn ${activeLang === "it" ? "is-active" : ""}" onclick="togglePhraseLang('${esc(item.id)}', 'it')">🇮🇹</button>
-              <button type="button" class="flag-btn ${activeLang === "es" ? "is-active" : ""}" onclick="togglePhraseLang('${esc(item.id)}', 'es')">🇪🇸</button>
-              ${activeLang ? `<button type="button" class="flag-btn" onclick="togglePhraseLang('${esc(item.id)}', '')">Effacer</button>` : ""}
-            </div>
-            ${translatedText ? `<div class="memo-phrase-translation">${flagLabels[activeLang]} ${esc(translatedText)}</div>` : ""}
-          </div>
-        `;
-      }).join("");
-    }
-
-    const LEXIQUE_SECTIONS = [
-      {
-        title: "Traduction des termes marins",
-        items: [
-          { id: "lx_port", fr: "Bâbord", en: "Port", it: "Sinistra / Babordo", es: "Babor" },
-          { id: "lx_stbd", fr: "Tribord", en: "Starboard", it: "Dritta / Tribordo", es: "Estribor" },
-          { id: "lx_bow", fr: "Proue / Avant", en: "Bow / Fore", it: "Prua", es: "Proa" },
-          { id: "lx_stern", fr: "Poupe / Arrière", en: "Stern / Aft", it: "Poppa", es: "Popa" },
-          { id: "lx_windward", fr: "Au vent", en: "Windward / Weather", it: "Sopravento", es: "Barlovento" },
-          { id: "lx_leeward", fr: "Sous le vent", en: "Leeward", it: "Sottovento", es: "Sotavento" },
-          { id: "lx_tack", fr: "Virer de bord", en: "Tack", it: "Virare di bordo", es: "Virar por avante" },
-          { id: "lx_gybe", fr: "Empanner", en: "Gybe / Jibe", it: "Strambare", es: "Trasluchar" },
-          { id: "lx_reef", fr: "Prendre un ris", en: "Reef", it: "Prendere una mano di terzaroli", es: "Tomar un rizo" },
-          { id: "lx_anchor", fr: "Mouiller l’ancre", en: "Anchor / Drop anchor", it: "Dare fondo / Ancorare", es: "Fondear / Echar el ancla" },
-          { id: "lx_hoist", fr: "Affaler / Hisser", en: "Lower / Hoist", it: "Ammainare / Issare", es: "Arriar / Izar" }
-        ]
-      },
-      {
-        title: "⛵ Voiles, gréement & météo",
-        items: [
-          { id: "lx_main", fr: "Grand-voile", en: "Mainsail", it: "Randa", es: "Vela mayor" },
-          { id: "lx_jib", fr: "Génois / Foc", en: "Genoa / Jib", it: "Genoa / Fiocco", es: "Génova / Foque" },
-          { id: "lx_boom", fr: "Bôme", en: "Boom", it: "Boma", es: "Botavara" },
-          { id: "lx_mast", fr: "Mât", en: "Mast", it: "Albero", es: "Palo / Mástil" },
-          { id: "lx_shroud", fr: "Hauban / Étai", en: "Shroud / Stay", it: "Sartia / Strallo", es: "Obenque / Estay" },
-          { id: "lx_sheet", fr: "Écoute / Drisse", en: "Sheet / Halyard", it: "Scotta / Drizza", es: "Escota / Driza" },
-          { id: "lx_knot", fr: "Nœud (vitesse / vent)", en: "Knot (kt)", it: "Nodo (kt)", es: "Nudo (kt)" },
-          { id: "lx_gust", fr: "Rafale", en: "Gust", it: "Raffica", es: "Racha / Ráfaga" },
-          { id: "lx_swell", fr: "Houle", en: "Swell", it: "Onda lunga", es: "Mar de fondo" },
-          { id: "lx_heading", fr: "Cap / Route", en: "Heading / Course", it: "Prua / Rotta", es: "Rumbo / Derrota" }
-        ]
-      }
-    ];
-
-    const lexiqueLangById = {};
-
-    function toggleLexiqueLang(id, lang) {
-      lexiqueLangById[id] = lexiqueLangById[id] === lang ? "" : lang;
-      renderLexique();
-    }
-
-    function renderLexique() {
-      const container = $("lexiqueContainer");
-      if (!container) return;
-      const flagPrefix = { en: "🇬🇧", it: "🇮🇹", es: "🇪🇸" };
-
-      container.innerHTML = LEXIQUE_SECTIONS.map((sec) => {
-        const rowsHtml = sec.items.map((it) => {
-          const activeLang = lexiqueLangById[it.id] || "";
-          const transVal = activeLang ? it[activeLang] : "";
-          return `
-            <div class="lexique-item-card">
-              <div class="lexique-item-top">
-                <span class="lexique-fr-word">${esc(it.fr)}</span>
-                <div class="flag-bar" style="margin-top:0;">
-                  <button type="button" class="flag-btn ${activeLang === "en" ? "is-active" : ""}" onclick="toggleLexiqueLang('${esc(it.id)}', 'en')">🇬🇧</button>
-                  <button type="button" class="flag-btn ${activeLang === "it" ? "is-active" : ""}" onclick="toggleLexiqueLang('${esc(it.id)}', 'it')">🇮🇹</button>
-                  <button type="button" class="flag-btn ${activeLang === "es" ? "is-active" : ""}" onclick="toggleLexiqueLang('${esc(it.id)}', 'es')">🇪🇸</button>
-                  ${activeLang ? `<button type="button" class="flag-btn" onclick="toggleLexiqueLang('${esc(it.id)}', '')">Effacer</button>` : ""}
-                </div>
-              </div>
-              ${transVal ? `<div class="lexique-trans-result">${flagPrefix[activeLang]} ${esc(transVal)}</div>` : ""}
-            </div>
-          `;
-        }).join("");
-
-        return `
-          <div class="health-item">
-            <div class="health-item-title">${esc(sec.title)}</div>
-            <div class="lexique-card-list">${rowsHtml}</div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    const PHONETIC_FLAGS_DATA = [
-      { letter: "A", word: "Alfa", meaning: "J’ai un scaphandrier en plongée ; tenez-vous à distance et à faible vitesse." },
-      { letter: "B", word: "Bravo", meaning: "Je charge, décharge ou transporte des marchandises dangereuses." },
-      { letter: "C", word: "Charlie", meaning: "Oui (affirmation)." },
-      { letter: "D", word: "Delta", meaning: "Écartez-vous de ma route ; je manœuvre avec difficulté." },
-      { letter: "E", word: "Echo", meaning: "Je viens sur tribord." },
-      { letter: "F", word: "Foxtrot", meaning: "Je suis désemparé ; communiquez avec moi." },
-      { letter: "G", word: "Golf", meaning: "J’ai besoin d’un pilote." },
-      { letter: "H", word: "Hotel", meaning: "J’ai un pilote à bord." },
-      { letter: "I", word: "India", meaning: "Je viens sur bâbord." },
-      { letter: "J", word: "Juliet", meaning: "J’ai un incendie à bord et des marchandises dangereuses ; tenez-vous à distance." },
-      { letter: "K", word: "Kilo", meaning: "Je désire entrer en communication avec vous." },
-      { letter: "L", word: "Lima", meaning: "Stoppez votre navire immédiatement." },
-      { letter: "M", word: "Mike", meaning: "Mon navire est stoppé et n’a plus d’erre." },
-      { letter: "N", word: "November", meaning: "Non (négation)." },
-      { letter: "O", word: "Oscar", meaning: "Homme à la mer." },
-      { letter: "P", word: "Papa", meaning: "Au port : tout le monde doit rallier le bord car le navire va appareiller." },
-      { letter: "Q", word: "Quebec", meaning: "Mon navire est sain et je demande la libre pratique." },
-      { letter: "R", word: "Romeo", meaning: "Reçu / compris (code international)." },
-      { letter: "S", word: "Sierra", meaning: "Je bats en arrière." },
-      { letter: "T", word: "Tango", meaning: "Ne me gênez pas ; je fais du chalutage en couple." },
-      { letter: "U", word: "Uniform", meaning: "Vous courez vers un danger." },
-      { letter: "V", word: "Victor", meaning: "Je demande de l’assistance." },
-      { letter: "W", word: "Whiskey", meaning: "Je demande une assistance médicale." },
-      { letter: "X", word: "X-ray", meaning: "Arrêtez vos manœuvres et surveillez mes signaux." },
-      { letter: "Y", word: "Yankee", meaning: "Je chasse sur mon ancre." },
-      { letter: "Z", word: "Zulu", meaning: "J’ai besoin d’un remorqueur." }
-    ];
-
-    function renderIcsFlagSvg(letter) {
-      const W = 42, H = 30;
-      const wrap = (inner) => `<svg class="ics-flag-icon" viewBox="0 0 ${W} ${H}" width="28" height="20" aria-hidden="true">${inner}</svg>`;
-      switch (letter) {
-        case "A":
-          return wrap(`<rect width="21" height="30" fill="#ffffff"/><rect x="21" width="21" height="30" fill="#1d4ed8"/>`);
-        case "B":
-          return wrap(`<polygon points="0,0 42,0 42,30 0,30 14,15" fill="#dc2626"/>`);
-        case "C":
-          return wrap(`<rect y="0" width="42" height="6" fill="#1d4ed8"/><rect y="6" width="42" height="6" fill="#ffffff"/><rect y="12" width="42" height="6" fill="#dc2626"/><rect y="18" width="42" height="6" fill="#ffffff"/><rect y="24" width="42" height="6" fill="#1d4ed8"/>`);
-        case "D":
-          return wrap(`<rect y="0" width="42" height="7" fill="#facc15"/><rect y="7" width="42" height="16" fill="#1d4ed8"/><rect y="23" width="42" height="7" fill="#facc15"/>`);
-        case "E":
-          return wrap(`<rect y="0" width="42" height="15" fill="#1d4ed8"/><rect y="15" width="42" height="15" fill="#dc2626"/>`);
-        case "F":
-          return wrap(`<rect width="42" height="30" fill="#ffffff"/><polygon points="21,3 35,15 21,27 7,15" fill="#dc2626"/>`);
-        case "G":
-          return wrap(`<rect x="0" width="7" height="30" fill="#facc15"/><rect x="7" width="7" height="30" fill="#1d4ed8"/><rect x="14" width="7" height="30" fill="#facc15"/><rect x="21" width="7" height="30" fill="#1d4ed8"/><rect x="28" width="7" height="30" fill="#facc15"/><rect x="35" width="7" height="30" fill="#1d4ed8"/>`);
-        case "H":
-          return wrap(`<rect x="0" width="21" height="30" fill="#ffffff"/><rect x="21" width="21" height="30" fill="#dc2626"/>`);
-        case "I":
-          return wrap(`<rect width="42" height="30" fill="#facc15"/><circle cx="21" cy="15" r="7.5" fill="#111827"/>`);
-        case "J":
-          return wrap(`<rect y="0" width="42" height="10" fill="#1d4ed8"/><rect y="10" width="42" height="10" fill="#ffffff"/><rect y="20" width="42" height="10" fill="#1d4ed8"/>`);
-        case "K":
-          return wrap(`<rect x="0" width="21" height="30" fill="#facc15"/><rect x="21" width="21" height="30" fill="#1d4ed8"/>`);
-        case "L":
-          return wrap(`<rect x="0" width="21" height="15" fill="#facc15"/><rect x="21" width="15" height="21" fill="#111827" opacity="0"/><rect x="21" width="21" height="15" fill="#111827"/><rect x="0" y="15" width="21" height="15" fill="#111827"/><rect x="21" y="15" width="21" height="15" fill="#facc15"/>`);
-        case "M":
-          return wrap(`<rect width="42" height="30" fill="#1d4ed8"/><line x1="0" y1="0" x2="42" y2="30" stroke="#ffffff" stroke-width="5"/><line x1="42" y1="0" x2="0" y2="30" stroke="#ffffff" stroke-width="5"/>`);
-        case "N":
-          return wrap(`<rect x="0" y="0" width="21" height="15" fill="#1d4ed8"/><rect x="21" y="0" width="21" height="15" fill="#ffffff"/><rect x="0" y="15" width="21" height="15" fill="#ffffff"/><rect x="21" y="15" width="21" height="15" fill="#1d4ed8"/>`);
-        case "O":
-          return wrap(`<polygon points="0,0 42,0 0,30" fill="#dc2626"/><polygon points="42,0 42,30 0,30" fill="#facc15"/>`);
-        case "P":
-          return wrap(`<rect width="42" height="30" fill="#1d4ed8"/><rect x="12" y="7" width="18" height="16" fill="#ffffff"/>`);
-        case "Q":
-          return wrap(`<rect width="42" height="30" fill="#facc15"/>`);
-        case "R":
-          return wrap(`<rect width="42" height="30" fill="#dc2626"/><rect x="16" y="0" width="10" height="30" fill="#facc15"/><rect x="0" y="10" width="42" height="10" fill="#facc15"/>`);
-        case "S":
-          return wrap(`<rect width="42" height="30" fill="#ffffff"/><rect x="11" y="7" width="20" height="16" fill="#1d4ed8"/>`);
-        case "T":
-          return wrap(`<rect x="0" width="14" height="30" fill="#dc2626"/><rect x="14" width="14" height="30" fill="#ffffff"/><rect x="28" width="14" height="30" fill="#1d4ed8"/>`);
-        case "U":
-          return wrap(`<rect x="0" y="0" width="21" height="15" fill="#dc2626"/><rect x="21" y="0" width="21" height="15" fill="#ffffff"/><rect x="0" y="15" width="21" height="15" fill="#ffffff"/><rect x="21" y="15" width="21" height="15" fill="#dc2626"/>`);
-        case "V":
-          return wrap(`<rect width="42" height="30" fill="#ffffff"/><line x1="0" y1="0" x2="42" y2="30" stroke="#dc2626" stroke-width="5"/><line x1="42" y1="0" x2="0" y2="30" stroke="#dc2626" stroke-width="5"/>`);
-        case "W":
-          return wrap(`<rect width="42" height="30" fill="#1d4ed8"/><rect x="9" y="6" width="24" height="18" fill="#ffffff"/><rect x="16" y="11" width="10" height="8" fill="#dc2626"/>`);
-        case "X":
-          return wrap(`<rect width="42" height="30" fill="#ffffff"/><rect x="16" y="0" width="10" height="30" fill="#1d4ed8"/><rect x="0" y="10" width="42" height="10" fill="#1d4ed8"/>`);
-        case "Y":
-          return wrap(`<polygon points="0,0 10.5,0 10.5,30 0,30" fill="#dc2626"/><polygon points="10.5,0 21,0 21,30 10.5,30" fill="#facc15"/><polygon points="21,0 31.5,0 31.5,30 21,30" fill="#dc2626"/><polygon points="31.5,0 42,0 42,30 31.5,30" fill="#facc15"/>`);
-        case "Z":
-          return wrap(`<polygon points="0,0 21,0 21,15 0,15" fill="#facc15"/><polygon points="21,0 42,0 21,15" fill="#1d4ed8"/><polygon points="42,0 42,15 21,15" fill="#111827"/><polygon points="0,15 21,15 0,30" fill="#dc2626"/><polygon points="21,15 42,15 42,30 21,30" fill="#1d4ed8"/>`);
-        default:
-          return wrap(`<rect width="42" height="30" fill="#e2e8f0"/>`);
-      }
-    }
-
-    const expandedPhoneticLetters = new Set();
-
-    function togglePhoneticLetter(letter) {
-      if (expandedPhoneticLetters.has(letter)) expandedPhoneticLetters.delete(letter);
-      else expandedPhoneticLetters.add(letter);
-      renderPhoneticAlphabet();
-    }
-
-    function renderPhoneticAlphabet() {
-      const container = $("phoneticAlphabetList");
-      if (!container) return;
-
-      container.innerHTML = PHONETIC_FLAGS_DATA.map((row) => {
-        const isOpen = expandedPhoneticLetters.has(row.letter);
-        const iconHtml = renderIcsFlagSvg(row.letter);
-        return `
-          <div class="lexique-item-card">
-            <div class="lexique-item-top">
-              <span class="phonetic-row-left">
-                ${iconHtml}
-                <span class="lexique-fr-word">${esc(row.letter)} — ${esc(row.word)}</span>
-              </span>
-              <button type="button" class="flag-btn ${isOpen ? "is-active" : ""}" onclick="togglePhoneticLetter('${esc(row.letter)}')">${isOpen ? "Effacer" : "Pavillon"}</button>
-            </div>
-            ${isOpen ? `<div class="lexique-trans-result" style="display:flex;align-items:center;gap:8px;">${iconHtml}<span>${esc(row.meaning)}</span></div>` : ""}
-          </div>
-        `;
-      }).join("");
-    }
-
-    renderVhfPhrases();
-    renderLexique();
-    renderPhoneticAlphabet();
-
+    const hadLocal = loadLocal();
+    if (!hadLocal) members = [];
+    try { updateHeroDisplay(localStorage.getItem(HERO_PHOTO_KEY)); } catch (e) {}
+    refreshRoleOptions();
+    renderMembers();
+    fetchRemoteMembers(false);
     loadCustomShortcuts();
     renderCustomShortcuts();
-
-  </script>
-<script>
-if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
-  window.addEventListener('load', function() {
-    navigator.serviceWorker.register('sw.js').catch(function() {});
-  });
-}
-</script>
-
-  <script>
-  (function () {
-    const C=[["Tout","📋","Tout"],["Urgences","🆘","Urgences"],["Moteur","⚙️","Moteur"],["Voiles","⛵","Voiles"],["Plomberie","🚰","Plomberie"],["Électricité","⚡","Électricité"],["Barre / pilote","🧭","Barre pilote"],["Mouillage","⚓","Mouillage"],["Gaz / divers","🔧","Divers"]];
-const P=[
-// URGENCES
-{c:"Urgences",u:1,t:"Voie d'eau",s:"Eau qui monte dans les fonds",k:["Donner l'alerte, équipage en gilet","Localiser l'entrée d'eau (bruit, goutte à goutte, goût salé)","Pomper : pompe manuelle + électrique, seaux en renfort","Boucher : bouchon conique en bois, chiffon, tissu, matelas contre la brèche","Fermer la vanne de coque proche si c'est un passe-coque","Si tuyau cassé : collier + ruban auto-amalgamant","Prévenir CROSS (VHF 16) si on ne maîtrise pas"]},
-{c:"Urgences",u:1,t:"Feu à bord",s:"Fumée / flammes",k:["Couper alimentation : batteries, gaz (électrovanne)","Extincteur à la base des flammes","Feu moteur : couper moteur, ne pas ouvrir en grand le capot, utiliser l'orifice d'extincteur","Feu de gaz : fermer la bouteille à la source","Préparer le radeau si non maîtrisé, Mayday"]},
-{c:"Urgences",u:1,t:"Homme à la mer",s:"Chute d'un équipier",k:["Crier « Homme à la mer », un seul pointeur garde le contact visuel","Bouton MOB du GPS, jeter bouée + perche","Manœuvre : bord de près, virer, revenir sous le vent de la victime","Moteur au point mort/coupé à l'approche (hélice !)","Récupération : bout, échelle, drisse de GV en palan","VHF : Mayday si pas récupéré rapidement"]},
-{c:"Urgences",u:1,t:"Échouage",s:"Le bateau touche le fond",k:["Stopper, ne pas insister à fond","Sonder, déterminer le côté d'eau profonde","Alléger, faire gîter (équipage au vent/ bôme, annexe en mouillage de touée)","Marche arrière douce ou kedge au mouillage d'ancre d'annexe","Après dégagement : vérifier voie d'eau, quille, safran, hélice"]},
-// MOTEUR
-{c:"Moteur",t:"Le démarreur ne tourne pas",s:"Silence ou simple clic",k:["Coupe-batterie sur ON, batterie moteur chargée ? (≥ 12,2 V)","Pas de position « marche arrière engagée » (sécurité point mort)","Contrôler cosses batterie : serrage, oxydation","Clic net = batterie faible ou solénoïde : tester avec parallèle des batteries (coupleur)","Fusible / relais de démarrage","En dernier recours : shunter les bornes du solénoïde avec un tournevis isolé (prudence)"]},
-{c:"Moteur",t:"Démarre mais ne part pas",s:"Le démarreur tourne, pas de départ",k:["Purge gasoil : réservoir assez plein, vanne ouverte","Remplacer pré-filtre décanteur / filtre gasoil (bouché ?)","Purger le circuit : pompe d'amorçage à main, vis de purge","Sur Volvo/Yanmar : purger aussi aux injecteurs si besoin","Vérifier arrêt moteur (électrovanne/câble) bien rendu","Eau dans le gasoil : purger le fond du décanteur"]},
-{c:"Moteur",u:1,t:"Surchauffe moteur",s:"Alarme température, vapeur",k:["Couper le moteur si l'alarme persiste","Passe-coque d'eau de mer ouvert ?","Contrôler le filtre à eau de mer (algues, plastique)","Ouvrir la turbine : une pale cassée est la cause n°1, la changer (garder des turbines de rechange)","Courroie de pompe détendue","Vérifier le niveau de liquide de refroidissement (circuit fermé)","Échangeur encrassé / thermostat bloqué"]},
-{c:"Moteur",t:"Fumée à l'échappement",s:"Couleur de la fumée",k:["Blanche (vapeur) : pas d'eau injectée, coude d'échappement ou turbine, joint de culasse en cas grave","Noire : surcharge, filtre à air encrassé, hélice trop grosse, injecteurs, hélice encrassée (coquillages)","Bleue : brûle de l'huile (usure, moteur trop incliné, trop d'huile)","Faire d'abord : niveau huile, filtre à air, carène/hélice propres"]},
-{c:"Moteur",u:1,t:"Pression d'huile basse",s:"Alarme huile",k:["Couper immédiatement","Niveau d'huile à la jauge, sur bateau à plat","Fuite visible, filtre à huile desserré","Ne pas redémarrer sans cause trouvée"]},
-{c:"Moteur",t:"Hélice engagée par un bout",s:"Moteur cale, vibrations, bruit",k:["Moteur coupé, clé retirée","Contrôler hélice par l'arrière / plongée en sécurité","Couper le bout au couteau denté, dégager","Vérifier ligne d'arbre, vibrations après coup"]},
-{c:"Moteur",t:"Moteur qui cale ou perd de la puissance",s:"Régime instable, cale en charge",k:["Filtre gasoil / décanteur : changer","Prise d'air dans le circuit (raccords, bol décanteur)","Évent du réservoir bouché","Hélice encrassée / bout pris","Gasoil sale (algues) après long arrêt","Mer formée : le prélèvement peut se désamorcer, réservoir au quart"]},
-{c:"Moteur",t:"Inverseur / marche arrière",s:"Pas de prise d'avant/arrière",k:["Câble d'inverseur : réglage/desserré, levier au bon crantage","Niveau huile inverseur","Si le moteur tourne mais le bateau n'avance pas : accouplement, arbre, hélice à pas variable"]},
-// VOILES
-{c:"Voiles",t:"Enrouleur de génois bloqué",s:"Ne s'enroule/déroule plus",k:["Vérifier que l'écoute n'est pas prise ou en tension","Dégager le bout d'enrouleur (coinceur, poulie, tambour)","Vent tombé / sous voile : réduire la tension d'écoute","Rotation en sens inverse plusieurs fois (tortillon d'étai)","Drisse de génois enroulée autour : détendre légèrement","Au pire : affaler en abattant vent arrière"]},
-{c:"Voiles",t:"Voile déchirée",s:"Déchirure de GV ou génois",k:["Réduire ou affaler pour stopper la déchirure","Rustine adhésive de voilier (dacron) des 2 côtés","Point à la main avec la bonne aiguille et fil ciré","Ris supplémentaire pour passer la zone","Vérifier les points d'usure (lattes, point d'écoute)"]},
-{c:"Voiles",t:"Ris impossible à prendre",s:"Voile ne descend pas, coince",k:["Mettre le bateau debout au vent, relâcher écoute de GV","Vérifier chariot d'écoute, hale-bas détendu","Bloqueur de drisse libéré","Ris : hisser drisse puis bosse de point d'amure en premier","Lattes accrochées aux haubans : relâcher la tension"]},
-{c:"Voiles",u:1,t:"Rupture de bas-étai / hauban",s:"Mât qui pompe, gréement relâché",k:["Mettre bateau sur le bord où le hauban cassé est sous le vent, réduire la toile","Frapper une drisse de rechange sur le pied de mât / chaînes","Ne pas virer, ne pas forcer","Moteur en soutien, route à vitesse réduite vers port","Avoir un coupe-boulon pour abattre le mât en dernier recours"]},
-{c:"Voiles",t:"Drisse coincée / perdue en haut",s:"Drisse de GV ou de génois en tête de mât",k:["Utiliser l'autre drisse (spi) comme nouvelle drisse","Monter au mât en sécurité (siège de gréeur, équipier qui assure)","Mat à l'arrêt, mer calme"]},
-// PLOMBERIE
-{c:"Plomberie",t:"Pompe à eau douce ne démarre pas",s:"Rien ne sort du robinet",k:["Réservoir d'eau plein, vanne d'eau ouverte","Disjoncteur ou fusible de la pompe","Nourrice / accu vide","Cartouche du filtre de pompe encrassée","Prise d'air : serrer raccords d'aspiration"]},
-{c:"Plomberie",t:"Pompe tourne sans arrêt",s:"Pompe qui s'active tout le temps",k:["Fuite dans le circuit : robinet ouvert, raccord, chauffe-eau","Réservoir vide","Clapet anti-retour défectueux","Pressostat mal réglé"]},
-{c:"Plomberie",t:"WC marin bloqué",s:"Ne pompe plus, ne vide plus",k:["Fermer vanne d'arrivée/évacuation, pomper à vide d'abord","Clapet anti-retour du piston bloqué : démonter, nettoyer","Tuyau d'évacuation tartré (vinaigre blanc / acide citrique)","Réservoir à eaux noires plein","Joint de piston : à remplacer, avoir un kit de révision"]},
-{c:"Plomberie",t:"Pompe de cale ne démarre pas",s:"Fond de cale rempli",k:["Fusible / disjoncteur","Interrupteur automatique à flotteur coincé","Crépine bouchée par détritus","Branchements et masse","Utiliser la pompe manuelle en secours"]},
-{c:"Plomberie",t:"Fuite sur un raccord",s:"Goutte à goutte",k:["Fermer la vanne en amont","Resserrer colliers (inox, doubles)","Ruban auto-amalgamant sur tuyau fissuré","Rechercher d'où vient l'eau : douce / salée / carburant"]},
-{c:"Plomberie",t:"Chauffe-eau sans eau chaude",s:"Eau froide au robinet",k:["Disjoncteur 220 V / ballon","Échange via le circuit moteur : moteur tourné assez longtemps ?","Thermostat","Vanne de dérivation bien positionnée"]},
-// ÉLECTRICITÉ
-{c:"Électricité",t:"Batterie service à plat",s:"Plus de courant au tableau",k:["Couper les gros consommateurs (frigo, pilote)","Charger : moteur, panneaux solaires, éolienne, quai","Parallèler avec batterie moteur (coupleur) pour démarrer","Mesurer : 12,7 V repos = pleine ; ≤ 12,0 V = déchargée","Rechercher consommation parasite"]},
-{c:"Électricité",t:"Alternateur ne charge pas",s:"Voltmètre bas moteur en marche",k:["Courroie d'alternateur détendue ou cassée","Témoin de charge allumé : fil d'excitation","Fusible principal / coupe-circuit","Cosses desserrées ou oxydées sur l'alternateur","Contrôler tension aux bornes : 13,8-14,4 V attendu","Régulateur/diode HS : en dépannage, shunter la batterie moteur sur le tableau"]},
-{c:"Électricité",t:"Instruments qui s'éteignent",s:"Pilote, speedo, traceur redémarrent",k:["Chute de tension (démarreur, pompe) : alimenter par batterie service dédiée","Cosses oxydées au tableau","Câble d'alimentation sous-dimensionné","Fusibles / porte-fusibles","Batterie fatiguée qui s'affaisse sous charge"]},
-{c:"Électricité",u:1,t:"Odeur de brûlé / câble chaud",s:"Surchauffe électrique",k:["Couper la batterie immédiatement","Repérer le câble ou la cosse chauffant","Vérifier section de câble, serrage des connexions","Remplacer le fusible par la bonne valeur, jamais plus gros","Ne pas rebrancher avant la cause trouvée"]},
-{c:"Électricité",t:"Feux de navigation en panne",s:"Un feu ne s'allume pas",k:["Fusible/disjoncteur du circuit","Ampoule ou LED","Contacts oxydés dans le boîtier : nettoyer, graisse diélectrique","Masse (cosse noire) : continuité","Prévoir feux portatifs de secours"]},
-{c:"Électricité",t:"Panneaux solaires / régulateur",s:"Pas de charge solaire",k:["Ombre (bôme, mât, voiles)","Fusible entre panneau et régulateur","Voyants du régulateur","Tension du panneau à vide ~18 V","Connecteurs MC4 oxydés"]},
-{c:"Électricité",t:"Frigo qui ne refroidit plus",s:"Température qui monte",k:["Alimentation 12 V : tension au compresseur","Ventilation du condenseur dégagée","Joints de porte, trop plein de glace","Thermostat réglé","Niveau de batterie suffisant (chute de tension)"]},
-// BARRE / PILOTE
-{c:"Barre / pilote",u:1,t:"Perte de barre",s:"Roue dure, folle ou barre qui ne répond plus",k:["Réduire la voilure, route sûre","Roue dure : desserrer frein de barre, vérifier drosse, poulies de barre","Roue folle : drosse cassée, passer en barre de secours","Monter la barre franche de secours (mèche de safran)","Se faire une barre de fortune avec le moteur et les voiles : réglage de voiles","Prévenir autour/CROSS si nécessaire"]},
-{c:"Barre / pilote",t:"Pilote automatique ne tient pas le cap",s:"Partir en tous sens, bip d'alarme",k:["Contrôle du compas : étalonnage, perturbations (fer, téléphone)","Tension d'alimentation (min 11 V)","Réglage du gain/ de la réponse trop bas ou trop haut","Capteur d'angle de barre (RFU) : nettoyer, vérifier libre course","Voiles mal équilibrées : réduire la toile","Passer en manuel, redémarrer le calculateur"]},
-{c:"Barre / pilote",t:"Jeu dans la barre",s:"Barre molle ou vibrante",k:["Roulements de mèche de safran","Câbles/drosses détendus : retendre","Vérifier le safran (jeu, bruit en navigation)"]},
-{c:"Barre / pilote",u:1,t:"Barre de secours (sur la mèche de safran)",s:"Roue ou drosses HS, le safran est intact",k:["Repérer la trappe ou le bouchon de pont au-dessus de la tête de mèche (emplacement selon le bateau) : à vérifier AVANT la saison","Sortir la barre d'urgence, l'emboîter sur la tête de mèche (carré ou clavette)","Si les drosses sont cassées : les dégager ou les amarrer pour qu'elles ne coincent pas le secteur","Un équipier à la barre ne voit rien : un second relaie les ordres, cap au compas de relèvement ou au GPS","Réduire la toile et la vitesse, rester sur des caps simples","Éviter les virements brusques, préférer des manœuvres larges","Prévention : essayer la barre de secours à quai, la garder à portée de main"]},
-{c:"Barre / pilote",u:1,t:"Barrer aux voiles (sans barre ni roue)",s:"Plus de commande de safran utilisable",k:["Pour abattre : choquer la GV, plus de génois (le centre de voilure avance, le nez part sous le vent)","Pour lofer : border la GV, réduire ou enrouler le génois (le centre de voilure recule, le nez monte au vent)","Régler fin avec chariot d'écoute, hale-bas, ris, et la bôme","Rester vers vent de travers ou arrière, éviter le près","Moteur au ralenti en soutien : il aide à garder le cap en vitesse lente","Si la rupture est entre la roue et le secteur, un pilote branché sur le secteur (AC12, PyPilot) peut encore barrer","Prévenir le CROSS (VHF 16) si on ne tient pas un cap sûr"]},
-{c:"Barre / pilote",u:1,t:"Safran perdu ou cassé",s:"Plus de safran, le bateau ne gouverne plus",k:["D'abord : contrôler le fond de cale, le puits de mèche peut laisser entrer de l'eau (boucher si besoin)","Stopper le bateau, réduire la toile, évaluer la situation","Gouverner aux voiles (voir « Barrer aux voiles ») et moteur lent","Gouvernail de fortune : un tangon ou une rame avec une planche (porte de placard, plancher) amarré à l'arrière, tenu par 2 bouts latéraux","Autre solution : traîner un bout avec un seau ou un pare-battage d'un bord pour freiner ce côté et tourner","Vitesse de 3 à 4 nœuds, manœuvres très larges, éviter les empannages","Appeler le CROSS (VHF 16), demander remorquage ou assistance"]},
-// MOUILLAGE
-{c:"Mouillage",u:1,t:"L'ancre chasse",s:"Le bateau dérape",k:["Réveiller l'équipage, moteur prêt","Remonter l'ancre, replacer avec plus de touée (5-7 × la profondeur)","Vérifier tenue du fond (sable, herbier, roche)","Chaîne : ajouter un lest/ kellet si besoin","Alarme de mouillage GPS sur téléphone"]},
-{c:"Mouillage",t:"Ancre croche",s:"Impossible de remonter",k:["Faire fonctionner le guindeau avec la chaîne bien à pic","Bateau au-dessus de l'ancre, marche avant lente","Faire un mou, remonter à contre-sens de la pose","Bouée de décrochage (tripline) à anticiper","Plongée ou dernier recours : lâcher chaîne avec bouée"]},
-{c:"Mouillage",t:"Guindeau en panne",s:"Ne remonte plus la chaîne",k:["Disjoncteur / fusible du guindeau","Batterie moteur en marche pour la charge","Commande (relais, bouton de pont)","Remonter à la main : renvoi sur winch, palan","Poulie/ barbotin bloqué par la chaîne"]},
-// GAZ / DIVERS
-{c:"Gaz / divers",u:1,t:"Odeur de gaz",s:"Fuite de gaz possible",k:["Couper les flammes et ne rien allumer","Fermer l'électrovanne et la bouteille","Ventiler : ouvrir panneaux","Chercher la fuite à l'eau savonneuse","Détendeur / flexible : changer si âgé"]},
-{c:"Gaz / divers",t:"Annexe / moteur hors-bord",s:"Hors-bord ne démarre pas",k:["Prise d'air du bouchon réservoir ouverte","Poire d'amorçage pressée jusqu'à dureté","Mélange / essence récente","Bougie : nettoyer ou changer","Coupe-circuit (cordon) bien en place","Pompe de refroidissement : jet témoin visible"]},
-{c:"Gaz / divers",t:"Écoutilles / hublots qui fuient",s:"Infiltration d'eau",k:["Joints d'écoutille détachés","Silicone ou joint spécial sur hublots","Contrôler les presse-étoupe et emplantures","Colmater provisoirement au scotch toilé"]},
-{c:"Gaz / divers",t:"VHF qui ne passe pas",s:"Pas de réception ou d'émission",k:["Alimentation et antenne","Câble coaxial et connecteurs oxydés (PL)","Squelch/volume, canal","Passer sur la VHF portable étanche","Téléphone : CROSS 196, 112 (numéro d'urgence)"]}
-];
-    var cat = "Tout", st = {};
-    try { st = JSON.parse(localStorage.getItem("pb_checks_v1") || "{}"); } catch (e) {}
-    function save() { try { localStorage.setItem("pb_checks_v1", JSON.stringify(st)); } catch (e) {} }
-    function norm(s) { return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
-    function render() {
-      var q = norm(document.getElementById("pbSearch").value), l = document.getElementById("pbList");
-      var r = P.map(function (p, i) { return { p: p, i: i }; }).filter(function (x) {
-        return (cat === "Tout" || x.p.c === cat) && (!q || norm(x.p.t + x.p.s + x.p.k.join(" ")).includes(q));
-      });
-      l.innerHTML = r.length ? r.map(function (x) {
-        var p = x.p, i = x.i;
-        return '<details class="pb-p' + (p.u ? " pb-u" : "") + '"><summary>' + (p.u ? '<span class="pb-tag">URGENT</span>' : "") + p.t + '<small>' + p.c + ' · ' + p.s + '</small></summary><div class="pb-b">' +
-          p.k.map(function (k, j) { var key = i + "-" + j; return '<label class="' + (st[key] ? "pb-d" : "") + '"><input type="checkbox" data-k="' + key + '" ' + (st[key] ? "checked" : "") + '><span>' + k + '</span></label>'; }).join("") +
-          '</div></details>';
-      }).join("") : '<div class="pb-none">Aucune panne trouvée.</div>';
-    }
-    var cats = document.getElementById("pbCats");
-    cats.innerHTML = C.map(function (c) { return '<button type="button" data-c="' + c[0] + '" class="' + (c[0] === cat ? "on" : "") + '"><i>' + c[1] + '</i>' + c[2] + '</button>'; }).join("");
-    cats.addEventListener("click", function (e) {
-      var b = e.target.closest("button"); if (!b) return;
-      cat = b.dataset.c;
-      Array.prototype.forEach.call(cats.children, function (x) { x.classList.toggle("on", x.dataset.c === cat); });
-      render();
-    });
-    document.getElementById("pbSearch").addEventListener("input", render);
-    document.getElementById("pbList").addEventListener("change", function (e) {
-      var k = e.target.dataset.k; if (!k) return;
-      st[k] = e.target.checked; e.target.closest("label").classList.toggle("pb-d", e.target.checked); save();
-    });
-    render();
-  })();
   </script>
 </body>
 </html>
