@@ -308,6 +308,11 @@
       flex-shrink: 0;
       border: 1px solid #cbd5e1;
       cursor: pointer;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-user-drag: none;
+      touch-action: manipulation;
     }
 
     .member-info { flex: 1; min-width: 0; }
@@ -675,6 +680,11 @@
       display: block;
       border-radius: 10px;
       background: #f8fafc;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-user-drag: none;
+      pointer-events: none;
     }
 
     .schema-lightbox-caption {
@@ -1853,13 +1863,26 @@
       showToast("Illustration par défaut rétablie.");
     }
 
-    function openPhotoLightbox(src, captionText = "", titleText = "Photo agrandie") {
+    let isPressHoldPhoto = false;
+
+    function openPhotoLightbox(src, captionText = "", titleText = "Photo agrandie", pressHold = false) {
       if (!src) return;
+      isPressHoldPhoto = pressHold;
       $("schemaLightboxTitle").textContent = titleText;
-      $("schemaLightboxBody").innerHTML = `<img src="${esc(src)}" alt="${esc(captionText || titleText)}" />`;
+      $("schemaLightboxBody").innerHTML = `<img src="${esc(src)}" alt="${esc(captionText || titleText)}" draggable="false" oncontextmenu="return false;" />`;
       $("schemaLightboxCaption").textContent = captionText || "";
       $("schemaLightbox").classList.add("is-open");
     }
+
+    function releasePhotoLightbox() {
+      if (isPressHoldPhoto) {
+        isPressHoldPhoto = false;
+        closeSchemaLightbox();
+      }
+    }
+
+    window.addEventListener("pointerup", releasePhotoLightbox);
+    window.addEventListener("pointercancel", releasePhotoLightbox);
 
     function renderMembers() {
       const q = nk($("searchInput").value);
@@ -1922,8 +1945,10 @@
                   src="${safeImgSrc(m.photo)}"
                   alt="${displayName}"
                   class="member-avatar"
-                  title="Toucher pour agrandir"
-                  onclick="event.stopPropagation(); openPhotoLightbox(this.src, '${esc(displayName)}', 'Portrait — ${esc(displayName)}')"
+                  title="Maintenir appuyé pour agrandir"
+                  draggable="false"
+                  oncontextmenu="return false;"
+                  onpointerdown="event.stopPropagation(); openPhotoLightbox(this.src, '${esc(displayName)}', 'Portrait — ${esc(displayName)}', true)"
                   onerror="this.onerror=null;this.src=DEFAULT_AVATAR;"
                 />
                 <div class="member-info">
