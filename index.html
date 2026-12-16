@@ -312,15 +312,51 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    .member-avatar {
+    .member-avatar-btn {
+      position: relative;
       width: 58px;
       height: 58px;
       border-radius: 50%;
-      object-fit: cover;
+      padding: 0;
+      border: 1px solid #cbd5e1;
       background-color: #e2e8f0;
       flex-shrink: 0;
-      border: 1px solid #cbd5e1;
+      overflow: hidden;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-user-drag: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .member-avatar {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .member-avatar-shield {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: transparent;
+      z-index: 2;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-user-drag: none;
     }
 
     .lightbox-photo-surface {
@@ -1891,10 +1927,62 @@
     }
 
     document.addEventListener("contextmenu", (e) => {
-      if (e.target && e.target.closest("img, .member-avatar, .lightbox-photo-surface")) {
+      if (e.target && e.target.closest("img, .member-avatar, .member-avatar-btn, .member-avatar-shield, .lightbox-photo-surface")) {
+        e.preventDefault();
+        e.stopPropagation();
+        return false;
+      }
+    }, { capture: true, passive: false });
+
+    document.addEventListener("dragstart", (e) => {
+      if (e.target && e.target.closest("img, .member-avatar, .member-avatar-btn, .member-avatar-shield, .lightbox-photo-surface")) {
         e.preventDefault();
       }
-    }, { passive: false });
+    }, { capture: true, passive: false });
+
+    // Neutralise l'appui long natif sur les vignettes membres tout en gardant le clic normal
+    (function attachAvatarLongPressGuard() {
+      let pressTimer = null;
+      let longPressFired = false;
+
+      document.addEventListener("touchstart", (e) => {
+        const btn = e.target && e.target.closest(".member-avatar-btn");
+        if (!btn) return;
+        longPressFired = false;
+        clearTimeout(pressTimer);
+        pressTimer = setTimeout(() => {
+          longPressFired = true;
+        }, 380);
+      }, { capture: true, passive: true });
+
+      document.addEventListener("touchmove", () => {
+        if (pressTimer) {
+          clearTimeout(pressTimer);
+          pressTimer = null;
+        }
+      }, { capture: true, passive: true });
+
+      document.addEventListener("touchend", (e) => {
+        if (pressTimer) {
+          clearTimeout(pressTimer);
+          pressTimer = null;
+        }
+        const btn = e.target && e.target.closest(".member-avatar-btn");
+        if (btn && longPressFired) {
+          e.preventDefault();
+          e.stopPropagation();
+          longPressFired = false;
+        }
+      }, { capture: true, passive: false });
+
+      document.addEventListener("touchcancel", () => {
+        if (pressTimer) {
+          clearTimeout(pressTimer);
+          pressTimer = null;
+        }
+        longPressFired = false;
+      }, { capture: true, passive: true });
+    })();
 
     function renderMembers() {
       const q = nk($("searchInput").value);
@@ -1953,14 +2041,22 @@
           <article class="member-card">
             <div class="member-header-row">
               <div class="member-identity">
-                <img
-                  src="${safeImgSrc(m.photo)}"
-                  alt="${displayName}"
-                  class="member-avatar"
-                  draggable="false"
-                  onclick="event.stopPropagation(); openPhotoLightbox(this.src, '${esc(displayName)}', 'Portrait — ${esc(displayName)}')"
-                  onerror="this.onerror=null;this.src=DEFAULT_AVATAR;"
-                />
+                <button
+                  type="button"
+                  class="member-avatar-btn"
+                  aria-label="Agrandir la photo de ${displayName}"
+                  oncontextmenu="return false;"
+                  onclick="event.stopPropagation(); openPhotoLightbox('${safeImgSrc(m.photo)}', '${esc(displayName)}', 'Portrait — ${esc(displayName)}')"
+                >
+                  <img
+                    src="${safeImgSrc(m.photo)}"
+                    alt="${displayName}"
+                    class="member-avatar"
+                    draggable="false"
+                    onerror="this.onerror=null;this.src=DEFAULT_AVATAR;"
+                  />
+                  <span class="member-avatar-shield" aria-hidden="true"></span>
+                </button>
                 <div class="member-info">
                   <div class="member-name">${displayName}</div>
                   ${m.boat ? `<div class="member-subtitle">⛵ ${esc(m.boat)}</div>` : ""}
