@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
   <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
   
-  <title>Trombinoscope du Yacht Club — Membre (v9-v6)</title>
+  <title>Trombinoscope du Yacht Club — Membre</title>
   <style>
     :root {
       --bg-page: #edf2f7;
@@ -299,36 +299,15 @@
     .member-header-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .member-identity { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
 
-    .member-avatar-wrap {
+    .member-avatar {
       width: 58px;
       height: 58px;
       border-radius: 50%;
-      flex-shrink: 0;
-      overflow: hidden;
-      border: 1px solid #cbd5e1;
+      object-fit: cover;
       background-color: #e2e8f0;
+      flex-shrink: 0;
+      border: 1px solid #cbd5e1;
       cursor: pointer;
-      -webkit-touch-callout: none;
-      -webkit-user-select: none;
-      -webkit-user-drag: none;
-      user-select: none;
-      touch-action: manipulation;
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .member-avatar-canvas {
-      width: 58px;
-      height: 58px;
-      display: block;
-      border-radius: 50%;
-      pointer-events: none;
-      -webkit-touch-callout: none;
-      -webkit-user-select: none;
-      -webkit-user-drag: none;
-      user-select: none;
     }
 
     .member-info { flex: 1; min-width: 0; }
@@ -688,21 +667,14 @@
       border-radius: 10px;
     }
 
-    .schema-lightbox-body img,
-    .schema-lightbox-body canvas {
+    .schema-lightbox-body img {
       width: 100%;
-      max-width: 100%;
       height: auto;
       max-height: 72vh;
       object-fit: contain;
       display: block;
       border-radius: 10px;
       background: #f8fafc;
-      -webkit-touch-callout: none;
-      -webkit-user-select: none;
-      -webkit-user-drag: none;
-      user-select: none;
-      pointer-events: none;
     }
 
     .schema-lightbox-caption {
@@ -1116,27 +1088,6 @@
     .pb-tag { display: inline-block; background: #dc2626; color: #fff; font-size: 11px; border-radius: 6px; padding: 2px 6px; margin-right: 6px; }
     .pb-none { color: var(--text-muted); text-align: center; padding: 24px; }
   </style>
-
-  <style id="photo-context-menu-protection">
-    /* Empêche les menus natifs d'appui prolongé sur les photos du trombinoscope */
-    .member-avatar-wrap,
-    .member-avatar-wrap *,
-    .schema-lightbox,
-    .schema-lightbox *,
-    .hero-photo-wrap,
-    .hero-photo-wrap * {
-      -webkit-touch-callout: none !important;
-      -webkit-user-select: none !important;
-      user-select: none !important;
-      -webkit-user-drag: none !important;
-    }
-    .member-avatar-wrap canvas,
-    .schema-lightbox canvas,
-    .hero-photo-wrap img {
-      pointer-events: none;
-    }
-  </style>
-
 </head>
 <body>
   <div class="app-shell">
@@ -1834,17 +1785,14 @@
         if (showFeedback) showToast(cleaned.length > 0 ? ("Liste mise à jour (" + cleaned.length + " fiches).") : "membres.json chargé (0 fiche).");
         return;
       } catch (err) {
-        $("syncStatusLabel").textContent = members.length ? "Cache local conservé (membres.json indisponible)" : "Aucun membre chargé (membres.json absent)";
-        if (!members.length) {
+        if (showFeedback) {
           members = [];
-        saveLocal();
+          saveLocal();
+        }
+        $("syncStatusLabel").textContent = members.length ? "Cache local affiché (membres.json non chargé)" : "membres.json non trouvé";
         refreshRoleOptions();
         renderMembers();
-        } else {
-          refreshRoleOptions();
-          renderMembers();
-        }
-        if (showFeedback) showToast(members.length ? "Mise à jour impossible : cache local conservé." : "Impossible de charger ./membres.json (vérifiez le nom et l'emplacement du fichier).");
+        if (showFeedback) showToast("Impossible de charger ./membres.json (vérifiez le nom et l'emplacement du fichier).");
       }
     }
 
@@ -1909,64 +1857,12 @@
       showToast("Illustration par défaut rétablie.");
     }
 
-    function drawCoverCanvas(canvas, imgSrc, maxW, maxH) {
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
-      const cw = maxW || canvas.width || 116;
-      const ch = maxH || canvas.height || 116;
-      canvas.width = cw;
-      canvas.height = ch;
-      ctx.fillStyle = "#e2e8f0";
-      ctx.fillRect(0, 0, cw, ch);
-
-      const im = new Image();
-      im.onload = () => {
-        const iw = im.naturalWidth || im.width || 1;
-        const ih = im.naturalHeight || im.height || 1;
-        const scale = Math.max(cw / iw, ch / ih);
-        const sw = cw / scale;
-        const sh = ch / scale;
-        const sx = Math.max(0, (iw - sw) / 2);
-        const sy = Math.max(0, (ih - sh) / 2);
-        ctx.clearRect(0, 0, cw, ch);
-        ctx.drawImage(im, sx, sy, sw, sh, 0, 0, cw, ch);
-      };
-      im.onerror = () => {
-        if (imgSrc !== DEFAULT_AVATAR) {
-          drawCoverCanvas(canvas, DEFAULT_AVATAR, cw, ch);
-        }
-      };
-      im.src = imgSrc || DEFAULT_AVATAR;
-    }
-
-    function hydrateAvatarCanvases() {
-      document.querySelectorAll("canvas.member-avatar-canvas[data-photo-src]").forEach((cv) => {
-        const rawSrc = cv.getAttribute("data-photo-src") || DEFAULT_AVATAR;
-        drawCoverCanvas(cv, rawSrc, 116, 116);
-      });
-    }
-
     function openPhotoLightbox(src, captionText = "", titleText = "Photo agrandie") {
       if (!src) return;
       $("schemaLightboxTitle").textContent = titleText;
-      $("schemaLightboxBody").innerHTML = `<div oncontextmenu="return false;" style="cursor:pointer;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;" onclick="closeSchemaLightbox()"><canvas id="lightboxPhotoCanvas" width="600" height="600" oncontextmenu="return false;" style="pointer-events:none;"></canvas></div>`;
+      $("schemaLightboxBody").innerHTML = `<img src="${esc(src)}" alt="${esc(captionText || titleText)}" />`;
       $("schemaLightboxCaption").textContent = captionText || "";
       $("schemaLightbox").classList.add("is-open");
-      const lbCanvas = $("lightboxPhotoCanvas");
-      if (lbCanvas) {
-        const im = new Image();
-        im.onload = () => {
-          const iw = im.naturalWidth || im.width || 400;
-          const ih = im.naturalHeight || im.height || 400;
-          const maxSide = 720;
-          const ratio = Math.min(maxSide / iw, maxSide / ih, 1);
-          lbCanvas.width = Math.max(1, Math.round(iw * ratio));
-          lbCanvas.height = Math.max(1, Math.round(ih * ratio));
-          const ctx = lbCanvas.getContext("2d");
-          ctx.drawImage(im, 0, 0, lbCanvas.width, lbCanvas.height);
-        };
-        im.src = src;
-      }
     }
 
     function renderMembers() {
@@ -2026,23 +1922,14 @@
           <article class="member-card">
             <div class="member-header-row">
               <div class="member-identity">
-                <div
-                  class="member-avatar-wrap"
-                  title="Appui bref pour agrandir"
-                  data-lightbox-src="${safeImgSrc(m.photo)}"
-                  data-lightbox-caption="${esc(displayName)}"
-                  data-lightbox-title="Portrait — ${esc(displayName)}"
-                  oncontextmenu="event.preventDefault(); event.stopPropagation(); return false;"
-                >
-                  <canvas
-                    width="116"
-                    height="116"
-                    data-photo-src="${safeImgSrc(m.photo)}"
-                    aria-label="${displayName}"
-                    class="member-avatar-canvas"
-                    oncontextmenu="event.preventDefault(); event.stopPropagation(); return false;"
-                  ></canvas>
-                </div>
+                <img
+                  src="${safeImgSrc(m.photo)}"
+                  alt="${displayName}"
+                  class="member-avatar"
+                  title="Toucher pour agrandir"
+                  onclick="event.stopPropagation(); openPhotoLightbox(this.src, '${esc(displayName)}', 'Portrait — ${esc(displayName)}')"
+                  onerror="this.onerror=null;this.src=DEFAULT_AVATAR;"
+                />
                 <div class="member-info">
                   <div class="member-name">${displayName}</div>
                   ${m.boat ? `<div class="member-subtitle">⛵ ${esc(m.boat)}</div>` : ""}
@@ -2060,7 +1947,6 @@
           </article>
         `;
       }).join("");
-      hydrateAvatarCanvases();
     }
 
     function toggleDetails(id) {
@@ -2687,195 +2573,5 @@ const P=[
     render();
   })();
   </script>
-
-  <script>
-  (function() {
-    function blockContextMenu(e) {
-      var target = e.target;
-      if (!target) return;
-      if (target.closest && (target.closest(".member-avatar-wrap") || target.closest(".schema-lightbox") || target.closest(".hero-photo-wrap"))) {
-        if (e.cancelable) e.preventDefault();
-        e.stopImmediatePropagation();
-        e.stopPropagation();
-        return false;
-      }
-    }
-    /* Capture au niveau document : bloque le menu avant les gestionnaires du navigateur/de la page. */
-    document.addEventListener("contextmenu", blockContextMenu, { capture: true });
-    window.addEventListener("contextmenu", blockContextMenu, { capture: true });
-    document.addEventListener("selectstart", function(e) {
-      if (e.target && e.target.closest && (e.target.closest(".member-avatar-wrap") || e.target.closest(".schema-lightbox"))) {
-        e.preventDefault();
-      }
-    }, true);
-    document.addEventListener("dragstart", function(e) {
-      if (e.target && e.target.closest && (e.target.closest(".member-avatar-wrap") || e.target.closest(".schema-lightbox") || e.target.closest(".hero-photo-wrap"))) {
-        e.preventDefault();
-      }
-    }, true);
-  })();
-  </script>
-
-
-  <script>
-  (function() {
-    var LONG_PRESS_MS = 450;
-    var MOVE_TOLERANCE_PX = 12;
-    var activePress = null;
-    var suppressNextClickUntil = 0;
-
-    function clearPressTimer() {
-      if (activePress && activePress.timer) {
-        clearTimeout(activePress.timer);
-        activePress.timer = null;
-      }
-    }
-
-    function openFromWrap(wrap) {
-      if (!wrap || typeof openPhotoLightbox !== "function") return;
-      var srcVal = wrap.getAttribute("data-lightbox-src");
-      var capVal = wrap.getAttribute("data-lightbox-caption") || "";
-      var titleVal = wrap.getAttribute("data-lightbox-title") || "Photo agrandie";
-      if (srcVal) {
-        openPhotoLightbox(srcVal, capVal, titleVal);
-      }
-    }
-
-    document.addEventListener("touchstart", function(e) {
-      var wrap = e.target && e.target.closest ? e.target.closest(".member-avatar-wrap") : null;
-      if (!wrap) return;
-      if (e.cancelable) {
-        e.preventDefault();
-      }
-      var touch = e.touches && e.touches[0];
-      var sx = touch ? touch.clientX : 0;
-      var sy = touch ? touch.clientY : 0;
-      clearPressTimer();
-      activePress = {
-        wrap: wrap,
-        startX: sx,
-        startY: sy,
-        startTime: Date.now(),
-        isLongPress: false,
-        moved: false,
-        viaTouch: true,
-        timer: setTimeout(function() {
-          if (activePress && activePress.wrap === wrap && !activePress.moved) {
-            activePress.isLongPress = true;
-            suppressNextClickUntil = Date.now() + 1200;
-          }
-        }, LONG_PRESS_MS)
-      };
-    }, { passive: false, capture: true });
-
-    document.addEventListener("touchmove", function(e) {
-      if (!activePress || !activePress.viaTouch) return;
-      var touch = e.touches && e.touches[0];
-      if (!touch) return;
-      var dx = (touch.clientX || 0) - activePress.startX;
-      var dy = (touch.clientY || 0) - activePress.startY;
-      if (Math.hypot(dx, dy) > MOVE_TOLERANCE_PX) {
-        activePress.moved = true;
-        clearPressTimer();
-      }
-    }, { passive: true, capture: true });
-
-    document.addEventListener("touchend", function(e) {
-      if (!activePress || !activePress.viaTouch) return;
-      var press = activePress;
-      activePress = null;
-      clearPressTimer();
-
-      var elapsed = Date.now() - press.startTime;
-      if (press.isLongPress || elapsed >= LONG_PRESS_MS) {
-        if (e.cancelable) e.preventDefault();
-        e.stopPropagation();
-        suppressNextClickUntil = Date.now() + 1200;
-        return;
-      }
-
-      if (!press.moved && elapsed < LONG_PRESS_MS) {
-        if (e.cancelable) e.preventDefault();
-        e.stopPropagation();
-        suppressNextClickUntil = Date.now() + 700;
-        openFromWrap(press.wrap);
-      }
-    }, { passive: false, capture: true });
-
-    document.addEventListener("touchcancel", function(e) {
-      if (activePress && activePress.viaTouch) {
-        activePress = null;
-        clearPressTimer();
-        suppressNextClickUntil = Date.now() + 1000;
-      }
-    }, { passive: true, capture: true });
-
-    document.addEventListener("pointerdown", function(e) {
-      if (e.pointerType === "touch") return;
-      var wrap = e.target && e.target.closest ? e.target.closest(".member-avatar-wrap") : null;
-      if (!wrap) return;
-      clearPressTimer();
-      activePress = {
-        wrap: wrap,
-        startX: e.clientX || 0,
-        startY: e.clientY || 0,
-        startTime: Date.now(),
-        isLongPress: false,
-        moved: false,
-        viaTouch: false,
-        timer: setTimeout(function() {
-          if (activePress && activePress.wrap === wrap && !activePress.moved) {
-            activePress.isLongPress = true;
-            suppressNextClickUntil = Date.now() + 1000;
-          }
-        }, LONG_PRESS_MS)
-      };
-    }, true);
-
-    document.addEventListener("pointermove", function(e) {
-      if (!activePress || activePress.viaTouch) return;
-      var dx = (e.clientX || 0) - activePress.startX;
-      var dy = (e.clientY || 0) - activePress.startY;
-      if (Math.hypot(dx, dy) > MOVE_TOLERANCE_PX) {
-        activePress.moved = true;
-        clearPressTimer();
-      }
-    }, true);
-
-    document.addEventListener("pointerup", function(e) {
-      if (!activePress || activePress.viaTouch) return;
-      var press = activePress;
-      activePress = null;
-      clearPressTimer();
-
-      var elapsed = Date.now() - press.startTime;
-      if (press.isLongPress || elapsed >= LONG_PRESS_MS) {
-        e.preventDefault();
-        e.stopPropagation();
-        suppressNextClickUntil = Date.now() + 1000;
-        return;
-      }
-
-      if (!press.moved && elapsed < LONG_PRESS_MS) {
-        e.preventDefault();
-        e.stopPropagation();
-        suppressNextClickUntil = Date.now() + 600;
-        openFromWrap(press.wrap);
-      }
-    }, true);
-
-    document.addEventListener("click", function(e) {
-      var wrap = e.target && e.target.closest ? e.target.closest(".member-avatar-wrap") : null;
-      if (!wrap) return;
-      e.preventDefault();
-      e.stopPropagation();
-      if (Date.now() < suppressNextClickUntil) {
-        return;
-      }
-      openFromWrap(wrap);
-    }, true);
-  })();
-  </script>
-
 </body>
 </html>
