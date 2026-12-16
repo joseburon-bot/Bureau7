@@ -299,6 +299,19 @@
     .member-header-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .member-identity { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
 
+    img,
+    .member-avatar,
+    .lightbox-photo-surface {
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      -khtml-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      -webkit-user-drag: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     .member-avatar {
       width: 58px;
       height: 58px;
@@ -308,6 +321,17 @@
       flex-shrink: 0;
       border: 1px solid #cbd5e1;
       cursor: pointer;
+    }
+
+    .lightbox-photo-surface {
+      width: 100%;
+      height: 62vh;
+      max-height: 460px;
+      border-radius: 10px;
+      background-color: #f8fafc;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-size: contain;
     }
 
     .member-info { flex: 1; min-width: 0; }
@@ -1859,11 +1883,18 @@
 
     function openPhotoLightbox(src, captionText = "", titleText = "Photo agrandie") {
       if (!src) return;
+      const safeUrl = src.replace(/"/g, "%22");
       $("schemaLightboxTitle").textContent = titleText;
-      $("schemaLightboxBody").innerHTML = `<img src="${esc(src)}" alt="${esc(captionText || titleText)}" />`;
+      $("schemaLightboxBody").innerHTML = `<div class="lightbox-photo-surface" role="img" aria-label="${esc(captionText || titleText)}" style="background-image:url('${safeUrl}');"></div>`;
       $("schemaLightboxCaption").textContent = captionText || "";
       $("schemaLightbox").classList.add("is-open");
     }
+
+    document.addEventListener("contextmenu", (e) => {
+      if (e.target && e.target.closest("img, .member-avatar, .lightbox-photo-surface")) {
+        e.preventDefault();
+      }
+    }, { passive: false });
 
     function renderMembers() {
       const q = nk($("searchInput").value);
@@ -1926,7 +1957,7 @@
                   src="${safeImgSrc(m.photo)}"
                   alt="${displayName}"
                   class="member-avatar"
-                  title="Toucher pour agrandir"
+                  draggable="false"
                   onclick="event.stopPropagation(); openPhotoLightbox(this.src, '${esc(displayName)}', 'Portrait — ${esc(displayName)}')"
                   onerror="this.onerror=null;this.src=DEFAULT_AVATAR;"
                 />
