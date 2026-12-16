@@ -12,6 +12,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
   <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+  
   <title>Trombinoscope du Yacht Club — Membre</title>
   <style>
     :root {
@@ -1055,6 +1056,26 @@
       display: none;
       z-index: 80;
     }
+  
+    /* ===== Sous-onglets Bonus fixes sur 2 lignes ===== */
+    .bonus-subtabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; overflow: visible; }
+    .bonus-subtab-btn { justify-content: center; text-align: center; white-space: normal; padding: 7px 3px; font-size: 0.72rem; line-height: 1.15; border-radius: 12px; gap: 3px; flex-shrink: 1; }
+    /* ===== Pannes à bord ===== */
+    .pb-search { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid var(--border-light); font-size: 16px; margin: 8px 0 0; background: #fff; color: var(--text-main); }
+    .pb-cats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin: 8px 0 12px; }
+    .pb-cats button { display: flex; flex-direction: column; align-items: center; gap: 1px; border: 1px solid var(--border-light); border-radius: 10px; padding: 5px 1px; background: #fff; color: #334155; font-size: 10px; line-height: 1.15; cursor: pointer; }
+    .pb-cats button i { font-style: normal; font-size: 17px; }
+    .pb-cats button.on { background: var(--header-bg); color: #fff; border-color: var(--header-bg); font-weight: 700; }
+    .pb-p { background: #fff; border: 1px solid var(--border-light); border-left: 5px solid var(--header-bg); border-radius: 12px; margin-bottom: 10px; overflow: hidden; }
+    .pb-p.pb-u { border-left-color: #dc2626; }
+    .pb-p summary { padding: 13px; font-weight: 700; cursor: pointer; list-style: none; }
+    .pb-p summary small { display: block; font-weight: 400; color: var(--text-muted); margin-top: 3px; }
+    .pb-b { padding: 0 13px 12px; }
+    .pb-b label { display: flex; gap: 10px; padding: 9px 0; border-top: 1px solid var(--border-light); font-size: 0.92rem; line-height: 1.35; }
+    .pb-b input[type=checkbox] { width: 22px; height: 22px; flex: none; }
+    .pb-b label.pb-d span { text-decoration: line-through; opacity: .5; }
+    .pb-tag { display: inline-block; background: #dc2626; color: #fff; font-size: 11px; border-radius: 6px; padding: 2px 6px; margin-right: 6px; }
+    .pb-none { color: var(--text-muted); text-align: center; padding: 24px; }
   </style>
 </head>
 <body>
@@ -1142,6 +1163,7 @@
       <div class="view-panel" id="panel-bonus">
         <div class="bonus-subtabs" role="tablist" aria-label="Catégories Bonus">
           <button type="button" class="bonus-subtab-btn is-active" data-subtab="urgence">🚨 Urgence</button>
+          <button type="button" class="bonus-subtab-btn" data-subtab="pannes">🔧 Pannes</button>
           <button type="button" class="bonus-subtab-btn" data-subtab="sante">🩺 Santé</button>
           <button type="button" class="bonus-subtab-btn" data-subtab="outils">🧭 Outils</button>
           <button type="button" class="bonus-subtab-btn" data-subtab="regles">⛵ Règles</button>
@@ -1264,7 +1286,18 @@
           </section>
         </div>
 
-        <!-- SOUS-ONGLET : SANTÉ -->
+                <!-- SOUS-ONGLET : PANNES -->
+        <div class="bonus-subpanel" id="subpanel-pannes">
+          <section class="card">
+            <h2 class="section-heading">🔧 Pannes à bord</h2>
+            <p style="color:var(--text-muted);font-size:0.9rem;">Diagnostic pas à pas, cases à cocher.</p>
+            <input id="pbSearch" class="pb-search" type="search" placeholder="Rechercher (démarreur, pompe, fuite…)">
+            <div class="pb-cats" id="pbCats"></div>
+            <div id="pbList"></div>
+          </section>
+        </div>
+
+<!-- SOUS-ONGLET : SANTÉ -->
         <div class="bonus-subpanel" id="subpanel-sante">
           <section class="card">
             <h2 class="section-heading">🩺 Conduites à tenir à bord</h2>
@@ -1731,10 +1764,8 @@
         const json = await resp.json();
         const arr = Array.isArray(json) ? json : (Array.isArray(json.membres) ? json.membres : (Array.isArray(json.members) ? json.members : (Array.isArray(json.fiches) ? json.fiches : [])));
         const cleaned = arr.map(normalizeMember).filter(Boolean);
-        if (cleaned.length > 0 || showFeedback || members.length === 0) {
-          members = cleaned;
-          saveLocal();
-        }
+        members = cleaned;
+        saveLocal();
         const stamp = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
         try { localStorage.setItem(SYNC_TIME_KEY, stamp); } catch (e) {}
         $("syncStatusLabel").textContent = cleaned.length > 0 ? ("À jour (" + stamp + ")") : ("Fichier vide (" + stamp + ")");
@@ -2427,5 +2458,94 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   });
 }
 </script>
+
+  <script>
+  (function () {
+    const C=[["Tout","📋","Tout"],["Urgences","🆘","Urgences"],["Moteur","⚙️","Moteur"],["Voiles","⛵","Voiles"],["Plomberie","🚰","Plomberie"],["Électricité","⚡","Électricité"],["Barre / pilote","🧭","Barre pilote"],["Mouillage","⚓","Mouillage"],["Gaz / divers","🔧","Divers"]];
+const P=[
+// URGENCES
+{c:"Urgences",u:1,t:"Voie d'eau",s:"Eau qui monte dans les fonds",k:["Donner l'alerte, équipage en gilet","Localiser l'entrée d'eau (bruit, goutte à goutte, goût salé)","Pomper : pompe manuelle + électrique, seaux en renfort","Boucher : bouchon conique en bois, chiffon, tissu, matelas contre la brèche","Fermer la vanne de coque proche si c'est un passe-coque","Si tuyau cassé : collier + ruban auto-amalgamant","Prévenir CROSS (VHF 16) si on ne maîtrise pas"]},
+{c:"Urgences",u:1,t:"Feu à bord",s:"Fumée / flammes",k:["Couper alimentation : batteries, gaz (électrovanne)","Extincteur à la base des flammes","Feu moteur : couper moteur, ne pas ouvrir en grand le capot, utiliser l'orifice d'extincteur","Feu de gaz : fermer la bouteille à la source","Préparer le radeau si non maîtrisé, Mayday"]},
+{c:"Urgences",u:1,t:"Homme à la mer",s:"Chute d'un équipier",k:["Crier « Homme à la mer », un seul pointeur garde le contact visuel","Bouton MOB du GPS, jeter bouée + perche","Manœuvre : bord de près, virer, revenir sous le vent de la victime","Moteur au point mort/coupé à l'approche (hélice !)","Récupération : bout, échelle, drisse de GV en palan","VHF : Mayday si pas récupéré rapidement"]},
+{c:"Urgences",u:1,t:"Échouage",s:"Le bateau touche le fond",k:["Stopper, ne pas insister à fond","Sonder, déterminer le côté d'eau profonde","Alléger, faire gîter (équipage au vent/ bôme, annexe en mouillage de touée)","Marche arrière douce ou kedge au mouillage d'ancre d'annexe","Après dégagement : vérifier voie d'eau, quille, safran, hélice"]},
+// MOTEUR
+{c:"Moteur",t:"Le démarreur ne tourne pas",s:"Silence ou simple clic",k:["Coupe-batterie sur ON, batterie moteur chargée ? (≥ 12,2 V)","Pas de position « marche arrière engagée » (sécurité point mort)","Contrôler cosses batterie : serrage, oxydation","Clic net = batterie faible ou solénoïde : tester avec parallèle des batteries (coupleur)","Fusible / relais de démarrage","En dernier recours : shunter les bornes du solénoïde avec un tournevis isolé (prudence)"]},
+{c:"Moteur",t:"Démarre mais ne part pas",s:"Le démarreur tourne, pas de départ",k:["Purge gasoil : réservoir assez plein, vanne ouverte","Remplacer pré-filtre décanteur / filtre gasoil (bouché ?)","Purger le circuit : pompe d'amorçage à main, vis de purge","Sur Volvo/Yanmar : purger aussi aux injecteurs si besoin","Vérifier arrêt moteur (électrovanne/câble) bien rendu","Eau dans le gasoil : purger le fond du décanteur"]},
+{c:"Moteur",u:1,t:"Surchauffe moteur",s:"Alarme température, vapeur",k:["Couper le moteur si l'alarme persiste","Passe-coque d'eau de mer ouvert ?","Contrôler le filtre à eau de mer (algues, plastique)","Ouvrir la turbine : une pale cassée est la cause n°1, la changer (garder des turbines de rechange)","Courroie de pompe détendue","Vérifier le niveau de liquide de refroidissement (circuit fermé)","Échangeur encrassé / thermostat bloqué"]},
+{c:"Moteur",t:"Fumée à l'échappement",s:"Couleur de la fumée",k:["Blanche (vapeur) : pas d'eau injectée, coude d'échappement ou turbine, joint de culasse en cas grave","Noire : surcharge, filtre à air encrassé, hélice trop grosse, injecteurs, hélice encrassée (coquillages)","Bleue : brûle de l'huile (usure, moteur trop incliné, trop d'huile)","Faire d'abord : niveau huile, filtre à air, carène/hélice propres"]},
+{c:"Moteur",u:1,t:"Pression d'huile basse",s:"Alarme huile",k:["Couper immédiatement","Niveau d'huile à la jauge, sur bateau à plat","Fuite visible, filtre à huile desserré","Ne pas redémarrer sans cause trouvée"]},
+{c:"Moteur",t:"Hélice engagée par un bout",s:"Moteur cale, vibrations, bruit",k:["Moteur coupé, clé retirée","Contrôler hélice par l'arrière / plongée en sécurité","Couper le bout au couteau denté, dégager","Vérifier ligne d'arbre, vibrations après coup"]},
+{c:"Moteur",t:"Moteur qui cale ou perd de la puissance",s:"Régime instable, cale en charge",k:["Filtre gasoil / décanteur : changer","Prise d'air dans le circuit (raccords, bol décanteur)","Évent du réservoir bouché","Hélice encrassée / bout pris","Gasoil sale (algues) après long arrêt","Mer formée : le prélèvement peut se désamorcer, réservoir au quart"]},
+{c:"Moteur",t:"Inverseur / marche arrière",s:"Pas de prise d'avant/arrière",k:["Câble d'inverseur : réglage/desserré, levier au bon crantage","Niveau huile inverseur","Si le moteur tourne mais le bateau n'avance pas : accouplement, arbre, hélice à pas variable"]},
+// VOILES
+{c:"Voiles",t:"Enrouleur de génois bloqué",s:"Ne s'enroule/déroule plus",k:["Vérifier que l'écoute n'est pas prise ou en tension","Dégager le bout d'enrouleur (coinceur, poulie, tambour)","Vent tombé / sous voile : réduire la tension d'écoute","Rotation en sens inverse plusieurs fois (tortillon d'étai)","Drisse de génois enroulée autour : détendre légèrement","Au pire : affaler en abattant vent arrière"]},
+{c:"Voiles",t:"Voile déchirée",s:"Déchirure de GV ou génois",k:["Réduire ou affaler pour stopper la déchirure","Rustine adhésive de voilier (dacron) des 2 côtés","Point à la main avec la bonne aiguille et fil ciré","Ris supplémentaire pour passer la zone","Vérifier les points d'usure (lattes, point d'écoute)"]},
+{c:"Voiles",t:"Ris impossible à prendre",s:"Voile ne descend pas, coince",k:["Mettre le bateau debout au vent, relâcher écoute de GV","Vérifier chariot d'écoute, hale-bas détendu","Bloqueur de drisse libéré","Ris : hisser drisse puis bosse de point d'amure en premier","Lattes accrochées aux haubans : relâcher la tension"]},
+{c:"Voiles",u:1,t:"Rupture de bas-étai / hauban",s:"Mât qui pompe, gréement relâché",k:["Mettre bateau sur le bord où le hauban cassé est sous le vent, réduire la toile","Frapper une drisse de rechange sur le pied de mât / chaînes","Ne pas virer, ne pas forcer","Moteur en soutien, route à vitesse réduite vers port","Avoir un coupe-boulon pour abattre le mât en dernier recours"]},
+{c:"Voiles",t:"Drisse coincée / perdue en haut",s:"Drisse de GV ou de génois en tête de mât",k:["Utiliser l'autre drisse (spi) comme nouvelle drisse","Monter au mât en sécurité (siège de gréeur, équipier qui assure)","Mat à l'arrêt, mer calme"]},
+// PLOMBERIE
+{c:"Plomberie",t:"Pompe à eau douce ne démarre pas",s:"Rien ne sort du robinet",k:["Réservoir d'eau plein, vanne d'eau ouverte","Disjoncteur ou fusible de la pompe","Nourrice / accu vide","Cartouche du filtre de pompe encrassée","Prise d'air : serrer raccords d'aspiration"]},
+{c:"Plomberie",t:"Pompe tourne sans arrêt",s:"Pompe qui s'active tout le temps",k:["Fuite dans le circuit : robinet ouvert, raccord, chauffe-eau","Réservoir vide","Clapet anti-retour défectueux","Pressostat mal réglé"]},
+{c:"Plomberie",t:"WC marin bloqué",s:"Ne pompe plus, ne vide plus",k:["Fermer vanne d'arrivée/évacuation, pomper à vide d'abord","Clapet anti-retour du piston bloqué : démonter, nettoyer","Tuyau d'évacuation tartré (vinaigre blanc / acide citrique)","Réservoir à eaux noires plein","Joint de piston : à remplacer, avoir un kit de révision"]},
+{c:"Plomberie",t:"Pompe de cale ne démarre pas",s:"Fond de cale rempli",k:["Fusible / disjoncteur","Interrupteur automatique à flotteur coincé","Crépine bouchée par détritus","Branchements et masse","Utiliser la pompe manuelle en secours"]},
+{c:"Plomberie",t:"Fuite sur un raccord",s:"Goutte à goutte",k:["Fermer la vanne en amont","Resserrer colliers (inox, doubles)","Ruban auto-amalgamant sur tuyau fissuré","Rechercher d'où vient l'eau : douce / salée / carburant"]},
+{c:"Plomberie",t:"Chauffe-eau sans eau chaude",s:"Eau froide au robinet",k:["Disjoncteur 220 V / ballon","Échange via le circuit moteur : moteur tourné assez longtemps ?","Thermostat","Vanne de dérivation bien positionnée"]},
+// ÉLECTRICITÉ
+{c:"Électricité",t:"Batterie service à plat",s:"Plus de courant au tableau",k:["Couper les gros consommateurs (frigo, pilote)","Charger : moteur, panneaux solaires, éolienne, quai","Parallèler avec batterie moteur (coupleur) pour démarrer","Mesurer : 12,7 V repos = pleine ; ≤ 12,0 V = déchargée","Rechercher consommation parasite"]},
+{c:"Électricité",t:"Alternateur ne charge pas",s:"Voltmètre bas moteur en marche",k:["Courroie d'alternateur détendue ou cassée","Témoin de charge allumé : fil d'excitation","Fusible principal / coupe-circuit","Cosses desserrées ou oxydées sur l'alternateur","Contrôler tension aux bornes : 13,8-14,4 V attendu","Régulateur/diode HS : en dépannage, shunter la batterie moteur sur le tableau"]},
+{c:"Électricité",t:"Instruments qui s'éteignent",s:"Pilote, speedo, traceur redémarrent",k:["Chute de tension (démarreur, pompe) : alimenter par batterie service dédiée","Cosses oxydées au tableau","Câble d'alimentation sous-dimensionné","Fusibles / porte-fusibles","Batterie fatiguée qui s'affaisse sous charge"]},
+{c:"Électricité",u:1,t:"Odeur de brûlé / câble chaud",s:"Surchauffe électrique",k:["Couper la batterie immédiatement","Repérer le câble ou la cosse chauffant","Vérifier section de câble, serrage des connexions","Remplacer le fusible par la bonne valeur, jamais plus gros","Ne pas rebrancher avant la cause trouvée"]},
+{c:"Électricité",t:"Feux de navigation en panne",s:"Un feu ne s'allume pas",k:["Fusible/disjoncteur du circuit","Ampoule ou LED","Contacts oxydés dans le boîtier : nettoyer, graisse diélectrique","Masse (cosse noire) : continuité","Prévoir feux portatifs de secours"]},
+{c:"Électricité",t:"Panneaux solaires / régulateur",s:"Pas de charge solaire",k:["Ombre (bôme, mât, voiles)","Fusible entre panneau et régulateur","Voyants du régulateur","Tension du panneau à vide ~18 V","Connecteurs MC4 oxydés"]},
+{c:"Électricité",t:"Frigo qui ne refroidit plus",s:"Température qui monte",k:["Alimentation 12 V : tension au compresseur","Ventilation du condenseur dégagée","Joints de porte, trop plein de glace","Thermostat réglé","Niveau de batterie suffisant (chute de tension)"]},
+// BARRE / PILOTE
+{c:"Barre / pilote",u:1,t:"Perte de barre",s:"Roue dure, folle ou barre qui ne répond plus",k:["Réduire la voilure, route sûre","Roue dure : desserrer frein de barre, vérifier drosse, poulies de barre","Roue folle : drosse cassée, passer en barre de secours","Monter la barre franche de secours (mèche de safran)","Se faire une barre de fortune avec le moteur et les voiles : réglage de voiles","Prévenir autour/CROSS si nécessaire"]},
+{c:"Barre / pilote",t:"Pilote automatique ne tient pas le cap",s:"Partir en tous sens, bip d'alarme",k:["Contrôle du compas : étalonnage, perturbations (fer, téléphone)","Tension d'alimentation (min 11 V)","Réglage du gain/ de la réponse trop bas ou trop haut","Capteur d'angle de barre (RFU) : nettoyer, vérifier libre course","Voiles mal équilibrées : réduire la toile","Passer en manuel, redémarrer le calculateur"]},
+{c:"Barre / pilote",t:"Jeu dans la barre",s:"Barre molle ou vibrante",k:["Roulements de mèche de safran","Câbles/drosses détendus : retendre","Vérifier le safran (jeu, bruit en navigation)"]},
+{c:"Barre / pilote",u:1,t:"Barre de secours (sur la mèche de safran)",s:"Roue ou drosses HS, le safran est intact",k:["Repérer la trappe ou le bouchon de pont au-dessus de la tête de mèche (emplacement selon le bateau) : à vérifier AVANT la saison","Sortir la barre d'urgence, l'emboîter sur la tête de mèche (carré ou clavette)","Si les drosses sont cassées : les dégager ou les amarrer pour qu'elles ne coincent pas le secteur","Un équipier à la barre ne voit rien : un second relaie les ordres, cap au compas de relèvement ou au GPS","Réduire la toile et la vitesse, rester sur des caps simples","Éviter les virements brusques, préférer des manœuvres larges","Prévention : essayer la barre de secours à quai, la garder à portée de main"]},
+{c:"Barre / pilote",u:1,t:"Barrer aux voiles (sans barre ni roue)",s:"Plus de commande de safran utilisable",k:["Pour abattre : choquer la GV, plus de génois (le centre de voilure avance, le nez part sous le vent)","Pour lofer : border la GV, réduire ou enrouler le génois (le centre de voilure recule, le nez monte au vent)","Régler fin avec chariot d'écoute, hale-bas, ris, et la bôme","Rester vers vent de travers ou arrière, éviter le près","Moteur au ralenti en soutien : il aide à garder le cap en vitesse lente","Si la rupture est entre la roue et le secteur, un pilote branché sur le secteur (AC12, PyPilot) peut encore barrer","Prévenir le CROSS (VHF 16) si on ne tient pas un cap sûr"]},
+{c:"Barre / pilote",u:1,t:"Safran perdu ou cassé",s:"Plus de safran, le bateau ne gouverne plus",k:["D'abord : contrôler le fond de cale, le puits de mèche peut laisser entrer de l'eau (boucher si besoin)","Stopper le bateau, réduire la toile, évaluer la situation","Gouverner aux voiles (voir « Barrer aux voiles ») et moteur lent","Gouvernail de fortune : un tangon ou une rame avec une planche (porte de placard, plancher) amarré à l'arrière, tenu par 2 bouts latéraux","Autre solution : traîner un bout avec un seau ou un pare-battage d'un bord pour freiner ce côté et tourner","Vitesse de 3 à 4 nœuds, manœuvres très larges, éviter les empannages","Appeler le CROSS (VHF 16), demander remorquage ou assistance"]},
+// MOUILLAGE
+{c:"Mouillage",u:1,t:"L'ancre chasse",s:"Le bateau dérape",k:["Réveiller l'équipage, moteur prêt","Remonter l'ancre, replacer avec plus de touée (5-7 × la profondeur)","Vérifier tenue du fond (sable, herbier, roche)","Chaîne : ajouter un lest/ kellet si besoin","Alarme de mouillage GPS sur téléphone"]},
+{c:"Mouillage",t:"Ancre croche",s:"Impossible de remonter",k:["Faire fonctionner le guindeau avec la chaîne bien à pic","Bateau au-dessus de l'ancre, marche avant lente","Faire un mou, remonter à contre-sens de la pose","Bouée de décrochage (tripline) à anticiper","Plongée ou dernier recours : lâcher chaîne avec bouée"]},
+{c:"Mouillage",t:"Guindeau en panne",s:"Ne remonte plus la chaîne",k:["Disjoncteur / fusible du guindeau","Batterie moteur en marche pour la charge","Commande (relais, bouton de pont)","Remonter à la main : renvoi sur winch, palan","Poulie/ barbotin bloqué par la chaîne"]},
+// GAZ / DIVERS
+{c:"Gaz / divers",u:1,t:"Odeur de gaz",s:"Fuite de gaz possible",k:["Couper les flammes et ne rien allumer","Fermer l'électrovanne et la bouteille","Ventiler : ouvrir panneaux","Chercher la fuite à l'eau savonneuse","Détendeur / flexible : changer si âgé"]},
+{c:"Gaz / divers",t:"Annexe / moteur hors-bord",s:"Hors-bord ne démarre pas",k:["Prise d'air du bouchon réservoir ouverte","Poire d'amorçage pressée jusqu'à dureté","Mélange / essence récente","Bougie : nettoyer ou changer","Coupe-circuit (cordon) bien en place","Pompe de refroidissement : jet témoin visible"]},
+{c:"Gaz / divers",t:"Écoutilles / hublots qui fuient",s:"Infiltration d'eau",k:["Joints d'écoutille détachés","Silicone ou joint spécial sur hublots","Contrôler les presse-étoupe et emplantures","Colmater provisoirement au scotch toilé"]},
+{c:"Gaz / divers",t:"VHF qui ne passe pas",s:"Pas de réception ou d'émission",k:["Alimentation et antenne","Câble coaxial et connecteurs oxydés (PL)","Squelch/volume, canal","Passer sur la VHF portable étanche","Téléphone : CROSS 196, 112 (numéro d'urgence)"]}
+];
+    var cat = "Tout", st = {};
+    try { st = JSON.parse(localStorage.getItem("pb_checks_v1") || "{}"); } catch (e) {}
+    function save() { try { localStorage.setItem("pb_checks_v1", JSON.stringify(st)); } catch (e) {} }
+    function norm(s) { return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+    function render() {
+      var q = norm(document.getElementById("pbSearch").value), l = document.getElementById("pbList");
+      var r = P.map(function (p, i) { return { p: p, i: i }; }).filter(function (x) {
+        return (cat === "Tout" || x.p.c === cat) && (!q || norm(x.p.t + x.p.s + x.p.k.join(" ")).includes(q));
+      });
+      l.innerHTML = r.length ? r.map(function (x) {
+        var p = x.p, i = x.i;
+        return '<details class="pb-p' + (p.u ? " pb-u" : "") + '"><summary>' + (p.u ? '<span class="pb-tag">URGENT</span>' : "") + p.t + '<small>' + p.c + ' · ' + p.s + '</small></summary><div class="pb-b">' +
+          p.k.map(function (k, j) { var key = i + "-" + j; return '<label class="' + (st[key] ? "pb-d" : "") + '"><input type="checkbox" data-k="' + key + '" ' + (st[key] ? "checked" : "") + '><span>' + k + '</span></label>'; }).join("") +
+          '</div></details>';
+      }).join("") : '<div class="pb-none">Aucune panne trouvée.</div>';
+    }
+    var cats = document.getElementById("pbCats");
+    cats.innerHTML = C.map(function (c) { return '<button type="button" data-c="' + c[0] + '" class="' + (c[0] === cat ? "on" : "") + '"><i>' + c[1] + '</i>' + c[2] + '</button>'; }).join("");
+    cats.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      cat = b.dataset.c;
+      Array.prototype.forEach.call(cats.children, function (x) { x.classList.toggle("on", x.dataset.c === cat); });
+      render();
+    });
+    document.getElementById("pbSearch").addEventListener("input", render);
+    document.getElementById("pbList").addEventListener("change", function (e) {
+      var k = e.target.dataset.k; if (!k) return;
+      st[k] = e.target.checked; e.target.closest("label").classList.toggle("pb-d", e.target.checked); save();
+    });
+    render();
+  })();
+  </script>
 </body>
 </html>
