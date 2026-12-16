@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
   <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
   
-  <title>Trombinoscope du Yacht Club — Membre</title>
+  <title>Trombinoscope du Yacht Club — Membre (v9)</title>
   <style>
     :root {
       --bg-page: #edf2f7;
@@ -1813,9 +1813,16 @@
         if (showFeedback) showToast(cleaned.length > 0 ? ("Liste mise à jour (" + cleaned.length + " fiches).") : "membres.json chargé (0 fiche).");
         return;
       } catch (err) {
-        $("syncStatusLabel").textContent = members.length ? "Cache local conservé (membres.json indisponible)" : "membres.json non trouvé";
+        $("syncStatusLabel").textContent = members.length ? "Cache local conservé (membres.json indisponible)" : "Aucun membre chargé (membres.json absent)";
+        if (!members.length) {
+          members = [];
+        saveLocal();
         refreshRoleOptions();
         renderMembers();
+        } else {
+          refreshRoleOptions();
+          renderMembers();
+        }
         if (showFeedback) showToast(members.length ? "Mise à jour impossible : cache local conservé." : "Impossible de charger ./membres.json (vérifiez le nom et l'emplacement du fichier).");
       }
     }
@@ -2000,9 +2007,11 @@
               <div class="member-identity">
                 <div
                   class="member-avatar-wrap"
-                  title="Toucher pour agrandir"
-                  oncontextmenu="return false;"
-                  onclick="event.stopPropagation(); openPhotoLightbox('${safeImgSrc(m.photo)}', '${esc(displayName)}', 'Portrait — ${esc(displayName)}')"
+                  title="Appui bref pour agrandir"
+                  data-lightbox-src="${safeImgSrc(m.photo)}"
+                  data-lightbox-caption="${esc(displayName)}"
+                  data-lightbox-title="Portrait — ${esc(displayName)}"
+                  oncontextmenu="event.preventDefault(); event.stopPropagation(); return false;"
                 >
                   <canvas
                     width="116"
@@ -2010,7 +2019,7 @@
                     data-photo-src="${safeImgSrc(m.photo)}"
                     aria-label="${displayName}"
                     class="member-avatar-canvas"
-                    oncontextmenu="return false;"
+                    oncontextmenu="event.preventDefault(); event.stopPropagation(); return false;"
                   ></canvas>
                 </div>
                 <div class="member-info">
@@ -2657,5 +2666,193 @@ const P=[
     render();
   })();
   </script>
+
+  <script>
+  (function() {
+    function blockContextMenu(e) {
+      var target = e.target;
+      if (!target) return;
+      if (target.closest && (target.closest(".member-avatar-wrap") || target.closest(".schema-lightbox") || target.closest(".hero-photo-wrap"))) {
+        e.preventDefault();
+        e.stopPropagation();
+        return false;
+      }
+    }
+    document.addEventListener("contextmenu", blockContextMenu, true);
+    window.addEventListener("contextmenu", blockContextMenu, true);
+    document.addEventListener("selectstart", function(e) {
+      if (e.target && e.target.closest && (e.target.closest(".member-avatar-wrap") || e.target.closest(".schema-lightbox"))) {
+        e.preventDefault();
+      }
+    }, true);
+    document.addEventListener("dragstart", function(e) {
+      if (e.target && e.target.closest && (e.target.closest(".member-avatar-wrap") || e.target.closest(".schema-lightbox") || e.target.closest(".hero-photo-wrap"))) {
+        e.preventDefault();
+      }
+    }, true);
+  })();
+  </script>
+
+
+  <script>
+  (function() {
+    var LONG_PRESS_MS = 450;
+    var MOVE_TOLERANCE_PX = 12;
+    var activePress = null;
+    var suppressNextClickUntil = 0;
+
+    function clearPressTimer() {
+      if (activePress && activePress.timer) {
+        clearTimeout(activePress.timer);
+        activePress.timer = null;
+      }
+    }
+
+    function openFromWrap(wrap) {
+      if (!wrap || typeof openPhotoLightbox !== "function") return;
+      var srcVal = wrap.getAttribute("data-lightbox-src");
+      var capVal = wrap.getAttribute("data-lightbox-caption") || "";
+      var titleVal = wrap.getAttribute("data-lightbox-title") || "Photo agrandie";
+      if (srcVal) {
+        openPhotoLightbox(srcVal, capVal, titleVal);
+      }
+    }
+
+    document.addEventListener("touchstart", function(e) {
+      var wrap = e.target && e.target.closest ? e.target.closest(".member-avatar-wrap") : null;
+      if (!wrap) return;
+      if (e.cancelable) {
+        e.preventDefault();
+      }
+      var touch = e.touches && e.touches[0];
+      var sx = touch ? touch.clientX : 0;
+      var sy = touch ? touch.clientY : 0;
+      clearPressTimer();
+      activePress = {
+        wrap: wrap,
+        startX: sx,
+        startY: sy,
+        startTime: Date.now(),
+        isLongPress: false,
+        moved: false,
+        viaTouch: true,
+        timer: setTimeout(function() {
+          if (activePress && activePress.wrap === wrap && !activePress.moved) {
+            activePress.isLongPress = true;
+            suppressNextClickUntil = Date.now() + 1200;
+          }
+        }, LONG_PRESS_MS)
+      };
+    }, { passive: false, capture: true });
+
+    document.addEventListener("touchmove", function(e) {
+      if (!activePress || !activePress.viaTouch) return;
+      var touch = e.touches && e.touches[0];
+      if (!touch) return;
+      var dx = (touch.clientX || 0) - activePress.startX;
+      var dy = (touch.clientY || 0) - activePress.startY;
+      if (Math.hypot(dx, dy) > MOVE_TOLERANCE_PX) {
+        activePress.moved = true;
+        clearPressTimer();
+      }
+    }, { passive: true, capture: true });
+
+    document.addEventListener("touchend", function(e) {
+      if (!activePress || !activePress.viaTouch) return;
+      var press = activePress;
+      activePress = null;
+      clearPressTimer();
+
+      var elapsed = Date.now() - press.startTime;
+      if (press.isLongPress || elapsed >= LONG_PRESS_MS) {
+        if (e.cancelable) e.preventDefault();
+        e.stopPropagation();
+        suppressNextClickUntil = Date.now() + 1200;
+        return;
+      }
+
+      if (!press.moved && elapsed < LONG_PRESS_MS) {
+        if (e.cancelable) e.preventDefault();
+        e.stopPropagation();
+        suppressNextClickUntil = Date.now() + 700;
+        openFromWrap(press.wrap);
+      }
+    }, { passive: false, capture: true });
+
+    document.addEventListener("touchcancel", function(e) {
+      if (activePress && activePress.viaTouch) {
+        activePress = null;
+        clearPressTimer();
+        suppressNextClickUntil = Date.now() + 1000;
+      }
+    }, { passive: true, capture: true });
+
+    document.addEventListener("pointerdown", function(e) {
+      if (e.pointerType === "touch") return;
+      var wrap = e.target && e.target.closest ? e.target.closest(".member-avatar-wrap") : null;
+      if (!wrap) return;
+      clearPressTimer();
+      activePress = {
+        wrap: wrap,
+        startX: e.clientX || 0,
+        startY: e.clientY || 0,
+        startTime: Date.now(),
+        isLongPress: false,
+        moved: false,
+        viaTouch: false,
+        timer: setTimeout(function() {
+          if (activePress && activePress.wrap === wrap && !activePress.moved) {
+            activePress.isLongPress = true;
+            suppressNextClickUntil = Date.now() + 1000;
+          }
+        }, LONG_PRESS_MS)
+      };
+    }, true);
+
+    document.addEventListener("pointermove", function(e) {
+      if (!activePress || activePress.viaTouch) return;
+      var dx = (e.clientX || 0) - activePress.startX;
+      var dy = (e.clientY || 0) - activePress.startY;
+      if (Math.hypot(dx, dy) > MOVE_TOLERANCE_PX) {
+        activePress.moved = true;
+        clearPressTimer();
+      }
+    }, true);
+
+    document.addEventListener("pointerup", function(e) {
+      if (!activePress || activePress.viaTouch) return;
+      var press = activePress;
+      activePress = null;
+      clearPressTimer();
+
+      var elapsed = Date.now() - press.startTime;
+      if (press.isLongPress || elapsed >= LONG_PRESS_MS) {
+        e.preventDefault();
+        e.stopPropagation();
+        suppressNextClickUntil = Date.now() + 1000;
+        return;
+      }
+
+      if (!press.moved && elapsed < LONG_PRESS_MS) {
+        e.preventDefault();
+        e.stopPropagation();
+        suppressNextClickUntil = Date.now() + 600;
+        openFromWrap(press.wrap);
+      }
+    }, true);
+
+    document.addEventListener("click", function(e) {
+      var wrap = e.target && e.target.closest ? e.target.closest(".member-avatar-wrap") : null;
+      if (!wrap) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (Date.now() < suppressNextClickUntil) {
+        return;
+      }
+      openFromWrap(wrap);
+    }, true);
+  })();
+  </script>
+
 </body>
 </html>
